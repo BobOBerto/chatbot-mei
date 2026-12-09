@@ -24,12 +24,11 @@ if not os.path.exists(rag.CHROMA_DIR):
 
 @st.cache_resource
 def load_resources():
-    retriever = rag.get_vectorstore().as_retriever(search_kwargs={"k": rag.TOP_K})
-    return retriever, rag.get_llm()
+    return rag.get_vectorstore(), rag.get_llm()
 
 
 with st.spinner("Preparando o chatbot..."):
-    retriever, llm = load_resources()
+    store, llm = load_resources()
 
 
 # 3. BARRA LATERAL: perguntas sugeridas e limpeza da conversa
@@ -104,7 +103,7 @@ if question:
     with st.chat_message("assistant"):
         try:
             with st.spinner("Consultando a base..."):
-                docs = retriever.invoke(f"{previous}\n{question}".strip())
+                docs = rag.retrieve(store, f"{previous}\n{question}".strip())
                 prompt = rag.build_prompt(question, rag.format_context(docs), history)
 
             # A resposta aparece aos poucos (streaming)

@@ -6,7 +6,8 @@ import os
 import shutil
 
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
 import rag
 
@@ -33,6 +34,7 @@ def load_pdfs():
                 "arquivo": name,
                 "ano": rag.year_from_filename(name),
                 "pagina": page.metadata.get("page", 0) + 1,  # pypdf conta do zero
+                "atualizacao": name in rag.UPDATE_PDFS,
             }
         docs.extend(pages)
         print(f"  {name}: {len(pages)} páginas")
@@ -49,10 +51,41 @@ def load_notes():
                 "arquivo": name,
                 "ano": rag.year_from_filename(name),
                 "pagina": "-",
+                "atualizacao": True,
             }
             docs.append(doc)
         print(f"  {name}: nota de atualização")
     return docs
+
+
+def split_notes(notes):
+    """Divide as notas por assunto: primeiro pelos títulos, depois pelos tópicos.
+
+    Trechos curtos e de um assunto só ficam mais "parecidos" com a pergunta
+    na busca. Cada trecho começa com o título da sua seção, para não perder
+    o contexto (ex.: de qual lei o tópico está falando).
+    """
+    by_header = MarkdownHeaderTextSplitter(
+        headers_to_split_on=[("#", "h1"), ("##", "h2"), ("###", "h3")]
+    )
+    by_topic = RecursiveCharacterTextSplitter(
+        chunk_size=350,
+        chunk_overlap=0,
+        separators=["\n\n", "\n- ", "\n", ". ", " "],
+    )
+    chunks = []
+    for note in notes:
+        for section in by_header.split_text(note.page_content):
+            # "h1" é o título geral da nota; o que importa é a seção
+            title = " > ".join(
+                section.metadata[h] for h in ("h2", "h3") if h in section.metadata
+            )
+            for piece in by_topic.split_text(section.page_content):
+                # Corte no meio de uma frase deixa ". " no início do trecho
+                piece = piece.lstrip(". ")
+                text = f"{title}\n{piece}" if title else piece
+                chunks.append(Document(page_content=text, metadata=dict(note.metadata)))
+    return chunks
 
 
 def is_same_or_inside(path: str, parent: str) -> bool:
@@ -96,12 +129,16 @@ def safe_remove_db(path: str):
 
 def main():
     print(f"Lendo documentos de: {rag.DOCS_DIR}")
-    docs = load_pdfs() + load_notes()
+    pdfs = load_pdfs()
+    notes = load_notes()
 
-    # Divide em trechos de ~1000 caracteres, com 200 de sobreposição
+    # PDFs: trechos de ~1000 caracteres, com 200 de sobreposição
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    chunks = splitter.split_documents(docs)
-    print(f"Total: {len(chunks)} trechos")
+    pdf_chunks = splitter.split_documents(pdfs)
+    # Notas: um trecho por assunto
+    note_chunks = split_notes(notes)
+    chunks = pdf_chunks + note_chunks
+    print(f"Total: {len(chunks)} trechos ({len(pdf_chunks)} dos PDFs, {len(note_chunks)} das notas)")
 
     # Apaga o banco antigo para não duplicar trechos (com verificações de segurança)
     safe_remove_db(rag.CHROMA_DIR)

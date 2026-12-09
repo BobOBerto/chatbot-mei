@@ -39,6 +39,13 @@ LLM_MODEL = "openai/gpt-oss-120b"
 # Quantos trechos buscar para cada pergunta
 TOP_K = 6
 
+# Quantas dessas vagas ficam reservadas para as fontes de atualização
+# (notas de conhecimento/ e os PDFs abaixo), que prevalecem sobre os PDFs antigos
+UPDATE_K = 2
+
+# PDFs que trazem mudanças recentes. As notas .md já contam como atualização.
+UPDATE_PDFS = {"Lei Complementar n 238-2026.pdf"}
+
 
 def year_from_filename(filename: str) -> str:
     """Extrai o ano do nome do arquivo (ex.: 'MEI - 2026 - ...pdf' -> '2026')."""
@@ -58,6 +65,22 @@ def get_vectorstore(embeddings=None):
         embedding_function=embeddings or get_embeddings(),
         persist_directory=CHROMA_DIR,
     )
+
+
+def retrieve(store, query: str):
+    """Busca os trechos da pergunta, com vagas reservadas para as atualizações.
+
+    Sem a reserva, os PDFs antigos podem ocupar todas as vagas e o modelo
+    nunca vê a regra nova (ex.: LC 238/2026, dois empregados).
+    """
+    # Primeiro garante as vagas das atualizações...
+    updates = store.similarity_search(query, k=UPDATE_K, filter={"atualizacao": True})
+    # ...depois completa até TOP_K com a busca geral, sem repetir trechos
+    general = store.similarity_search(query, k=TOP_K)
+
+    seen = {(d.metadata.get("arquivo"), d.page_content) for d in updates}
+    rest = [d for d in general if (d.metadata.get("arquivo"), d.page_content) not in seen]
+    return updates + rest[: TOP_K - len(updates)]
 
 
 def get_llm():
