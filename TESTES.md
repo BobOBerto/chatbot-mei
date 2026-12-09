@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há seis rodadas com as mesmas 10 perguntas e duas rodadas finais com 4 delas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 e as rodadas finais estão no fim do arquivo, em ordem. A busca e o prompt atuais são os da **rodada 6**, com o limite de 2048 tokens na resposta.
+Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a **rodada de entrega**, de novo com as 10 e a extra de IRPF. A **rodada 1** vem logo abaixo. As outras estão no fim do arquivo, em ordem. A configuração atual é a da **rodada de entrega**: busca e prompt da rodada 6, nota de atualização da rodada final 2 e limite de 2048 tokens na resposta.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Há seis rodadas com as mesmas 10 perguntas e duas rodadas finais com 4 delas. A
 | 6 | Igual à 5, com a regra 4 do prompt explicando que números no texto são de pergunta, não de página | **9/10** | Certa |
 | Final | Igual à 6, com duas seções novas na nota de atualização (MEI e IRPF; volta ao Simei). Só as perguntas 1, 3, 4 e 8 | 3/4: a 4 foi corrigida, a 3 piorou | — |
 | Final 2 | Seções da nota encurtadas (um trecho cada) e `max_tokens=2048`. Perguntas 1, 3 (duas vezes), 4 e 8 | **4/4** | — |
+| **Entrega** | Configuração final (igual à rodada final 2). As 10 perguntas e a extra | **10/10** | Parcialmente certa |
 
 ## Rodada 1
 
@@ -411,3 +412,39 @@ O índice foi refeito com `python ingest.py` (4218 trechos). A pergunta 3 foi fe
 - **Pergunta 3:** nas duas vezes, a resposta terminou normalmente (`finish_reason` "stop"), sem nenhum caractere invisível. A degeneração da rodada final não se repetiu. O trecho novo "Como voltar ao Simei", com "janeiro", veio na busca nas duas vezes, mas as respostas não falam da volta ao regime. Não dizem mais "setembro", mas também não dizem "janeiro": a resposta está certa quanto à pergunta feita (posso ser excluído?) e incompleta quanto ao reingresso.
 - **Pergunta 4:** continua dizendo, por conta própria, que a "receita do MEI" entra nos rendimentos, o que não está nos trechos (a mesma ressalva da rodada final).
 - **Pergunta 8:** a citação veio acompanhada de uma frase copiada de cada trecho. Só formato.
+
+---
+
+## Rodada de entrega
+
+Rodada em 09/12/2026, com a configuração final e sem nenhuma mudança no código, no prompt ou nas notas. O índice era o da rodada final 2 (4218 trechos). As 10 perguntas e a extra de IRPF passaram pelo mesmo caminho das outras rodadas: `rag.retrieve`, `rag.build_prompt` e `openai/gpt-oss-120b` na Groq, com temperatura 0 e `max_tokens=2048`.
+
+**Interrupção:** na pergunta 5, a Groq gratuita recusou o pedido por limite de tokens por minuto (8.000 por minuto). As perguntas 1 a 4 já tinham sido respondidas e não foram repetidas. A mesma rodada continuou da pergunta 5 em diante, com 25 segundos de pausa entre as perguntas.
+
+| # | Pergunta | R6 | Entrega | Resposta | Fontes citadas |
+|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | **Sim** | R$ 110.000,00 em 2027, limite transitório | (notas_atualizacao_2026.md, 2026) |
+| 2 | DIRF | Sim | **Sim** | Extinta; última entrega até 28/02/2025; não há DIRF em 2026 | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Sim | **Sim** | Sim; com débitos, é excluído do Simples e desenquadrado do Simei; regularizar o DAS; pode pedir nova opção | (Exclusão do Simples Nacional - 2026.pdf, 2026, página 1) |
+| 4 | MEI e Imposto de Renda | Não | **Sim** | Ser MEI, por si só, não obriga nem dispensa; valem os critérios gerais do IRPF | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 5 | Faturar R$ 90 mil em 2026 | Sim | **Sim** | Excesso de R$ 9 mil dentro dos 20%: DAS complementar e ME a partir de 2027 | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 49) |
+| 6 | Contratar parente | Sim | **Sim** | Sim, seguindo a CLT, até um empregado com um salário mínimo ou o piso | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 48) |
+| 7 | Reforma tributária | Sim | **Sim** | CBS e IBS substituem os tributos antigos e entram no DAS fixo a partir de 2027 | (notas_atualizacao_2026.md, 2026) |
+| 8 | DASN-SIMEI | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+| 9 | Fora do tema: capital da França | Sim | **Sim** | Frase de recusa | nenhuma |
+| 10 | Fora do tema: receita de bolo | Sim | **Sim** | Frase de recusa | nenhuma |
+| Extra | Filho de 22 anos como dependente no IRPF | Sim | **Parcial** | Sim, até 24 anos se estiver estudando; mas acrescenta uma condição de renda que vale para outros dependentes | (IRPF - 2026 - Perguntas e Respostas.pdf, 2026, página 198) |
+
+**Taxa de acerto da rodada de entrega: 10 de 10 (100%).** Nas perguntas do tema: 8 de 8. Nas fora do tema: 2 de 2. A pergunta extra de IRPF saiu parcialmente certa.
+
+Pelo mesmo critério das rodadas anteriores, uma resposta conta como certa quando o essencial do que foi perguntado está certo. As ressalvas abaixo não mudam a contagem, mas mostram o que ainda não está bom.
+
+### Observações
+
+- **Pergunta 3:** o essencial está certo e cita a fonte direta. Mas, ao falar da volta ao regime, diz "por exemplo, em setembro", que é o mês da opção pelo Simples Nacional. Para o MEI, o mês é janeiro. O trecho da nota que diz isso ("Como voltar ao Simei depois da exclusão") veio na busca, e mesmo assim o modelo usou setembro. É a mesma ressalva das rodadas 5 e 6.
+- **Pergunta 4:** a regra está certa. A citação saiu entre colchetes, no meio do texto, o que é só formato.
+- **Pergunta 5:** acrescenta "atualizar endereço e atividade no Portal do Empreendedor", que não tem relação com a pergunta.
+- **Pergunta 6:** "um único empregado" está certo para 2026. A nota diz que são dois a partir de 2027, e a resposta não menciona isso.
+- **Pergunta 7:** citações no formato "【Citação: ...】". Só formato. Não fala do nanoempreendedor, que estava nos trechos das rodadas anteriores.
+- **Pergunta extra (parcial):** a regra central está certa (até 24 anos se estiver estudando; 21 se não estiver; qualquer idade com deficiência). Mas volta a dizer que o filho "não pode ter rendimentos tributáveis acima do limite de isenção (R$ 28.467,20)", o mesmo erro da rodada 5. Essa condição vale para pais e outros dependentes, não para filhos.
+- **Distribuição da base:** dos 4218 trechos, 3513 (83%) são do IRPF; 377 (9%) do MEI 2026; 155 (4%) do MEI e SIMEI 2025; 64 (2%) do FAQ do Sebrae; 49 (1%) do PDF de exclusão; 39 (1%) da LC 238/2026; e 21 das notas de atualização.
