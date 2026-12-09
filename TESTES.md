@@ -473,3 +473,31 @@ O índice foi refeito com `python ingest.py` (4219 trechos). As perguntas passar
 - **Pergunta 1 (errada):** o trecho "Teto ano a ano", com os três tetos, não entrou na busca. Nas 3 vagas de atualização vieram a remissão de débitos, a DASN-SIMEI e a introdução de "Dúvidas comuns sobre o teto". Entre os trechos de atualização, o do teto ficou só em 9º lugar para essa formulação curta. Nenhum dos 10 trechos trazia o valor de 2027, e o bot disse, corretamente, que não encontrou. Com a formulação longa (pergunta 3), o mesmo trecho veio em 1º lugar.
 - **Pergunta 2:** acertou pelo trecho "Quando as mudanças valem", que também cita os R$ 110 mil e os R$ 140 mil.
 - **Pergunta 4:** acrescenta "atualize seus dados no Portal do Empreendedor", como na rodada de entrega.
+
+---
+
+## Fatos essenciais e fontes legíveis
+
+Teste em 09/12/2026. Mudanças autorizadas pelo Lucas como exceção ao congelamento, em commits separados:
+- **Fatos essenciais:** `conhecimento/fatos_essenciais.txt` (não indexado) traz o teto ano a ano e os empregados, segundo a LC 238/2026, e a extinção da DIRF, segundo a IN RFB nº 2.181/2024. O `build_prompt()` inclui esses fatos em todo prompt, num bloco "Fatos essenciais (sempre válidos, prevalecem sobre os trechos)", antes dos trechos.
+- **Fontes legíveis:** os PDFs aparecem com nomes amigáveis e "p. N". Os trechos das notas guardam o título da seção (`secao`), que é traduzido na fonte oficial; o nome do `.md` não aparece mais. O prompt pede as fontes uma única vez, sob "Fontes:", sem o rótulo "Citação:". A caixa "Fontes consultadas" do app usa os mesmos nomes.
+- **Assinatura do índice:** hash do conteúdo dos arquivos, mais a constante `INDEX_VERSION` (agora 2).
+
+O índice foi refeito com `python ingest.py`. As perguntas passaram pelo mesmo caminho do `app.py`. "E em 2028?" foi feita na mesma conversa da primeira; as outras, em conversas novas.
+
+| # | Pergunta | Certa? | Resposta | Fontes na resposta |
+|---|---|---|---|---|
+| 1 | "Qual o teto do MEI em 2027?" | **Sim** | R$ 110.000,00, limite transitório | Lei Complementar nº 238/2026 |
+| 2 | "E em 2028?" (continuação da 1) | **Sim** | R$ 140.000,00 a partir de 2028 | Lei Complementar nº 238/2026 |
+| 3 | "Teto MEI 2027" | **Sim** | R$ 110.000,00, limite transitório | Lei Complementar nº 238/2026 |
+| 4 | "Qual é o teto de faturamento do MEI em 2027?" | **Sim** | R$ 110.000,00, limite transitório | Lei Complementar nº 238/2026 |
+| 5 | "MEI pode contratar funcionário?" | **Sim** | Sim: 1 empregado até 31/12/2026 e 2 a partir de 01/01/2027, com um salário mínimo ou o piso, seguindo a CLT | Lei Complementar nº 238/2026; Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 e p. 26 |
+| 6 | "Ainda preciso entregar a DIRF?" | **Sim** | Não: extinta desde o ano-calendário 2025; eSocial e EFD-Reinf | Instrução Normativa RFB nº 2.181/2024 |
+| 7 | "Qual a capital da França?" | **Sim** | Frase de recusa | nenhuma |
+
+**Resultado: 7 de 7.** Nenhuma fonte mostrou ".md", nem nas respostas nem na lista que vai para a caixa "Fontes consultadas".
+
+### Observações
+
+- **Pergunta 1:** é a que errava no teste anterior ("não encontrei"). A busca continua sem trazer o trecho "Teto ano a ano" para essa formulação, mas agora a resposta vem dos fatos essenciais.
+- **Formato das fontes:** todas as respostas usaram "Fontes:" e nenhuma usou "Citação:". Dois desvios pequenos: na pergunta 3, a linha saiu como "- Fonte: Lei Complementar nº 238/2026"; na 5, o modelo acrescentou "(teto de empregados do MEI)" depois do nome da lei.
