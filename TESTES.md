@@ -448,3 +448,28 @@ Pelo mesmo critério das rodadas anteriores, uma resposta conta como certa quand
 - **Pergunta 7:** citações no formato "【Citação: ...】". Só formato. Não fala do nanoempreendedor, que estava nos trechos das rodadas anteriores.
 - **Pergunta extra (parcial):** a regra central está certa (até 24 anos se estiver estudando; 21 se não estiver; qualquer idade com deficiência). Mas volta a dizer que o filho "não pode ter rendimentos tributáveis acima do limite de isenção (R$ 28.467,20)", o mesmo erro da rodada 5. Essa condição vale para pais e outros dependentes, não para filhos.
 - **Distribuição da base:** dos 4218 trechos, 3513 (83%) são do IRPF; 377 (9%) do MEI 2026; 155 (4%) do MEI e SIMEI 2025; 64 (2%) do FAQ do Sebrae; 49 (1%) do PDF de exclusão; 39 (1%) da LC 238/2026; e 21 das notas de atualização.
+
+---
+
+## Correção do teto (app publicado)
+
+Teste em 09/12/2026, depois de um erro sobre o teto de 2027 encontrado no app publicado. Duas mudanças, em commits separados:
+- `conhecimento/notas_atualizacao_2026.md`: a seção "Novo teto de faturamento do MEI" foi reescrita, com os tetos ano a ano e a frase "Em 2027 o teto é R$ 110 mil, e não R$ 140 mil". Para que a lista dos três tetos ficasse num único trecho, foram acrescentados dois subtítulos, sem mudar o texto: "### Teto ano a ano" e "### Outras regras da LC 238/2026". Com um subtítulo só, o corte de 350 caracteres caía entre 2027 e 2028.
+- `ingest.py` e `rag.index_exists()`: o marcador do índice guarda uma assinatura (hash) do nome, do tamanho e da data dos arquivos de `base/` e `conhecimento/`. Se a base mudar, o app recria o índice.
+
+O índice foi refeito com `python ingest.py` (4219 trechos). As perguntas passaram pelo mesmo caminho do `app.py`: "E em 2028?" foi feita na mesma conversa de "Qual o teto do MEI em 2027?", com o histórico e a pergunta anterior na busca, como o app faz. As outras duas foram feitas em conversas novas.
+
+| # | Pergunta | Certa? | Resposta | Fontes citadas |
+|---|---|---|---|---|
+| 1 | "Qual o teto do MEI em 2027?" | **Não** | "Não encontrei essa informação na base" e sugere o Portal do Empreendedor | (notas_atualizacao_2026.md, 2026), duas vezes |
+| 2 | "E em 2028?" (continuação da 1) | **Sim** | R$ 140 mil a partir de 1º/01/2028; R$ 110 mil em 2027 | (notas_atualizacao_2026.md, 2026) |
+| 3 | "Qual é o teto de faturamento do MEI em 2027?" | **Sim** | R$ 110.000,00, valor transitório | (notas_atualizacao_2026.md, 2026) |
+| 4 | "Faturei R$ 90 mil em 2026. O que acontece com o meu MEI?" | **Sim** | Teto de R$ 81 mil em 2026; excesso dentro dos 20%: DAS complementar e ME a partir de 2027 | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 49) |
+
+**Resultado: 3 de 4. Por isso não houve push.**
+
+### Observações
+
+- **Pergunta 1 (errada):** o trecho "Teto ano a ano", com os três tetos, não entrou na busca. Nas 3 vagas de atualização vieram a remissão de débitos, a DASN-SIMEI e a introdução de "Dúvidas comuns sobre o teto". Entre os trechos de atualização, o do teto ficou só em 9º lugar para essa formulação curta. Nenhum dos 10 trechos trazia o valor de 2027, e o bot disse, corretamente, que não encontrou. Com a formulação longa (pergunta 3), o mesmo trecho veio em 1º lugar.
+- **Pergunta 2:** acertou pelo trecho "Quando as mudanças valem", que também cita os R$ 110 mil e os R$ 140 mil.
+- **Pergunta 4:** acrescenta "atualize seus dados no Portal do Empreendedor", como na rodada de entrega.
