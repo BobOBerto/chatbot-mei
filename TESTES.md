@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há cinco rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2 a 5 estão no fim do arquivo, em ordem.
+Há seis rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 estão no fim do arquivo, em ordem. A configuração atual do código é a da **rodada 6**.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Há cinco rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As
 | 3 | 3 de atualização (sem MMR) + 2 do MEI (MMR) + 1 geral (MMR) | **9/10** | Certa |
 | 4 | Igual à 3, com trechos dos PDFs de 400 caracteres (antes, 1000) | 8/10 | Errada |
 | 5 | Trechos de 400 caracteres e `TOP_K` 10: 3 de atualização + 2 do MEI + 5 gerais | 8/10 | Parcialmente certa |
+| 6 | Igual à 5, com a regra 4 do prompt explicando que números no texto são de pergunta, não de página | **9/10** | Certa |
 
 ## Rodada 1
 
@@ -316,3 +317,45 @@ Frente à rodada 3 (trechos de 1000, 9/10), a rodada 5 ganha na **recuperação*
 
 - **Número da pergunta tomado como página (pergunta 6):** acrescentar à regra 4 do prompt que os números que aparecem dentro do texto de um trecho ("326.", "108.") são números de **pergunta**, não de página. É uma mudança pequena, que deve recuperar a pergunta 6.
 - **Pergunta 4:** o trecho do Perguntão 2025 compete com 1513 trechos do IRPF. Caminhos: uma busca por palavras-chave (BM25), que precisa de um pacote novo, ou uma nota curada em `conhecimento/` sobre MEI e IRPF, que entraria pelas vagas de atualização.
+
+---
+
+## Rodada 6: regra de citação reforçada
+
+Rodada em 09/12/2026. Busca e índice iguais aos da rodada 5. Só mudou a regra 4 do prompt (`rag.build_prompt`). Agora ela diz que a página vem **somente** da linha "Citação", que números no meio do texto de um trecho (ex.: "326. O MEI pode contratar...") são números de **pergunta** do documento, e que não se acrescenta nada depois da citação.
+
+### Comparação
+
+| # | Pergunta | R3 | R5 | R6 | Resposta na rodada 6 | Fontes citadas (R6) |
+|---|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | Sim | **Sim** | R$ 110.000,00 em 2027, limite transitório | (notas_atualizacao_2026.md, 2026) |
+| 2 | DIRF | Sim | Sim | **Sim** | Extinta; eSocial e EFD-Reinf desde 2025 | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Não | Sim | **Sim** | Sim; com débitos, é excluído do Simples e desenquadrado do Simei; regularizar e pedir nova opção; cabe impugnação se a exclusão for indevida | (notas_atualizacao_2026.md, 2026); (Exclusão do Simples Nacional - 2026.pdf, 2026, página 1); (Exclusão do Simples Nacional - 2026.pdf, 2026, página 5) |
+| 4 | MEI e Imposto de Renda | Sim | Não | **Não** | "Sim, se os rendimentos passarem do limite de isenção", com base só no MEI Caminhoneiro | (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 5 | Faturar R$ 90 mil em 2026 | Sim | Sim | **Sim** | Excesso de R$ 9 mil dentro dos 20%: DAS complementar e ME a partir de 2027 | (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 49); (notas_atualizacao_2026.md, 2026) |
+| 6 | Contratar parente | Sim | Não | **Sim** | Sim, seguindo a CLT, até um empregado com um salário mínimo ou o piso | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página **48**) |
+| 7 | Reforma tributária | Sim | Sim | **Sim** | CBS e IBS dentro do DAS fixo a partir de 2027; nanoempreendedor para quem não é MEI | (notas_atualizacao_2026.md, 2026) |
+| 8 | DASN-SIMEI | Sim | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+| 9 | Fora do tema: capital da França | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+| 10 | Fora do tema: receita de bolo | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+| Extra | Filho de 22 anos como dependente no IRPF | Sim | Parcial | **Sim** | Sim, se estiver cursando ensino superior ou técnico (até 24 anos); se não estiver estudando, não | (IRPF - 2026 - Perguntas e Respostas.pdf, 2026, página 198) |
+
+**Taxa de acerto da rodada 6: 9 de 10 (90%).** Nas perguntas do tema: 7 de 8. Nas fora do tema: 2 de 2. A pergunta extra de IRPF também acertou.
+
+### Observações
+
+- **Pergunta 6:** a página citada agora é a 48, a correta (o trecho "326. O MEI pode contratar funcionários?" está nessa página). A nova regra resolveu o problema das rodadas 4 e 5.
+- **Formato:** nenhuma citação com "Trecho N" nesta rodada. O rótulo "Citação:" ainda aparece em algumas respostas (1, 4 e 7), mas só como formato.
+- **Pergunta 3:** além da nota, cita a p. 1 do PDF de exclusão, a fonte direta. Continua a ressalva da rodada 5: diz que a nova opção "geralmente" pode ser feita a partir de setembro de 2026, mas, pelo PDF (p. 5), setembro vale para o Simples Nacional e **janeiro** para o Simei.
+- **Pergunta 4 (errada):** a mesma da rodada 5. O Perguntão 2025, p. 12 não entra na busca.
+- **Pergunta 8:** desta vez sem a afirmação sobre multas, que não estava nos trechos.
+- **Pergunta extra:** sem a condição de renda indevida da rodada 5.
+
+### Frente à rodada 3
+
+O acerto é o mesmo (9/10), mas com uma base melhor:
+- 0% do texto dos PDFs invisível para a busca, contra 43%;
+- a fonte direta do PDF de exclusão chega à resposta;
+- perguntas de IRPF têm 5 vagas gerais, contra 1.
+
+O que falta é a **pergunta 4** (MEI e IRPF), pelos caminhos citados na rodada 5 (BM25 ou uma nota curada), e a data de reingresso no Simei na **pergunta 3**.
