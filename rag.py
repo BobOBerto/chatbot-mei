@@ -1,4 +1,18 @@
 # rag.py — configuração e peças do RAG, compartilhadas por ingest.py e app.py
+
+# O Chroma exige SQLite 3.35+, e o Linux do Streamlit Community Cloud pode ter
+# um mais antigo. Lá o requirements.txt instala o pysqlite3-binary, que traz um
+# SQLite novo; aqui ele passa a responder pelo nome "sqlite3". Precisa vir
+# antes de qualquer import do Chroma. No Windows o pacote não existe e nada muda.
+import sys
+
+try:
+    import pysqlite3
+
+    sys.modules["sqlite3"] = pysqlite3
+except ImportError:
+    pass
+
 import os
 import re
 from datetime import date

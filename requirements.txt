@@ -6,3 +6,4 @@ langchain-chroma
 langchain-groq
 pypdf
 fastembed
+pysqlite3-binary; sys_platform == "linux"
