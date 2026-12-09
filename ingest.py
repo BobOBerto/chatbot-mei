@@ -133,8 +133,10 @@ def build_index():
     pdfs = load_pdfs()
     notes = load_notes()
 
-    # PDFs: trechos de ~1000 caracteres, com 200 de sobreposição
-    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+    # PDFs: trechos de ~400 caracteres, com 80 de sobreposição. O modelo de
+    # embeddings só lê os primeiros 128 tokens (~500 caracteres) de cada trecho;
+    # com 1000 caracteres, quase metade do texto ficava invisível para a busca.
+    splitter = RecursiveCharacterTextSplitter(chunk_size=400, chunk_overlap=80)
     pdf_chunks = splitter.split_documents(pdfs)
     # Notas: um trecho por assunto
     note_chunks = split_notes(notes)
