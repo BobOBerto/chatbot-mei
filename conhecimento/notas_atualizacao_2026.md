@@ -52,3 +52,15 @@ Fontes: Lei Complementar nº 214/2025; Sebrae, e-book "Reforma Tributária: Pequ
 - MEI com débitos pode ser excluído do Simples Nacional e, com isso, desenquadrado do Simei. Para voltar, precisa regularizar os débitos e pedir de novo a opção pelo Simples Nacional e pelo Simei.
 
 Fontes: Portal do Simples Nacional; Receita Federal, "Exclusão do Simples Nacional 2026: Perguntas e Respostas".
+
+## MEI precisa declarar Imposto de Renda?
+
+Ser MEI, por si só, não obriga a pessoa a entregar a declaração do Imposto de Renda da Pessoa Física (IRPF) e também não a dispensa. Valem os critérios gerais de obrigatoriedade do IRPF: se o titular do MEI se encaixar em algum deles, precisa declarar, como qualquer outra pessoa física.
+
+Fonte: "MEI e SIMEI – Perguntas e Respostas" (2025), p. 12, pergunta 3.6, nota 6.
+
+## Como voltar ao Simei depois da exclusão
+
+Quem foi excluído do Simples Nacional pode pedir de novo a opção pelo Simei (MEI) durante o mês de janeiro. Para a exclusão que vale a partir de 1º/01/2027, o pedido é feito em janeiro de 2027 e vale desde 1º/01/2027. A opção pelo Simples Nacional tem outro prazo: o mês de setembro (setembro de 2026, com efeitos a partir de 1º/01/2027). Quem apresentou impugnação contra o Termo de Exclusão não pode pedir nova opção, porque a impugnação suspende a exclusão até a decisão final.
+
+Fonte: Receita Federal, "Exclusão do Simples Nacional 2026 – Perguntas e Respostas", p. 5, pergunta 17.
