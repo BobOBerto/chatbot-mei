@@ -1,0 +1,104 @@
+# rag.py — configuração e peças do RAG, compartilhadas por ingest.py e app.py
+import os
+import re
+from datetime import date
+
+from dotenv import load_dotenv
+from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
+
+# Pasta onde estão estes arquivos .py
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Carrega o .env que fica na raiz do projeto
+load_dotenv(os.path.join(PROJECT_DIR, ".env"))
+
+# Pasta com os PDFs da Receita (fora do repositório). Caminho relativo ao projeto.
+DOCS_DIR = os.path.abspath(
+    os.path.join(PROJECT_DIR, os.getenv("DOCS_DIR", "../MEI-Receita Federal"))
+)
+
+# Notas de atualização escritas à mão (dentro do repositório)
+NOTES_DIR = os.path.join(PROJECT_DIR, "conhecimento")
+
+# Onde o banco vetorial fica salvo. Vem do .env porque o Chroma não consegue
+# reabrir o índice quando o caminho tem acento (ex.: "Estágio"). Se a variável
+# não existir, usa chroma_db/ dentro do projeto (ignorado pelo Git).
+CHROMA_DIR = os.path.abspath(
+    os.path.join(PROJECT_DIR, os.getenv("CHROMA_DIR", "chroma_db"))
+)
+COLLECTION = "mei_receita"
+
+# Modelo de embeddings multilíngue: entende português melhor que o all-MiniLM
+EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+# Modelo de linguagem na Groq
+LLM_MODEL = "openai/gpt-oss-120b"
+
+# Quantos trechos buscar para cada pergunta
+TOP_K = 6
+
+
+def year_from_filename(filename: str) -> str:
+    """Extrai o ano do nome do arquivo (ex.: 'MEI - 2026 - ...pdf' -> '2026')."""
+    match = re.search(r"(20\d{2})", filename)
+    return match.group(1) if match else "sem data"
+
+
+def get_embeddings():
+    """Modelo que transforma textos em vetores. Na 1ª vez, baixa ~470 MB."""
+    return HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+
+
+def get_vectorstore(embeddings=None):
+    """Abre o banco vetorial salvo em disco."""
+    return Chroma(
+        collection_name=COLLECTION,
+        embedding_function=embeddings or get_embeddings(),
+        persist_directory=CHROMA_DIR,
+    )
+
+
+def get_llm():
+    """Modelo de linguagem da Groq. Temperatura 0 = respostas mais consistentes."""
+    return ChatGroq(model=LLM_MODEL, temperature=0)
+
+
+def format_context(docs) -> str:
+    """Junta os trechos recuperados, cada um com a sua fonte."""
+    parts = []
+    for i, doc in enumerate(docs, start=1):
+        meta = doc.metadata
+        parts.append(
+            f"[{i}] Fonte: {meta.get('arquivo')} | ano {meta.get('ano')} | "
+            f"página {meta.get('pagina', '-')}\n{doc.page_content}"
+        )
+    return "\n\n".join(parts)
+
+
+def build_prompt(question: str, context: str, history: str = "") -> str:
+    """Monta as instruções enviadas ao modelo."""
+    today = date.today().strftime("%d/%m/%Y")
+    return f"""Você é o assistente virtual de atendimento sobre MEI (Microempreendedor
+Individual) e obrigações com a Receita Federal. Hoje é {today}.
+
+Regras:
+1. Responda em português do Brasil, em linguagem simples, para um empreendedor leigo.
+2. Use APENAS as informações dos trechos abaixo. Se a resposta não estiver neles,
+   diga que não encontrou essa informação na base e sugira o Portal do Empreendedor
+   (gov.br/mei) ou a Receita Federal.
+3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
+   e as "Notas de atualização" prevalecem sobre os PDFs. Diga de que ano é a informação.
+4. Cite as fontes no fim da resposta, no formato: (arquivo, ano, página).
+5. Você não é contador nem advogado. Em casos específicos ou de risco, recomende
+   procurar um contador ou a Receita Federal.
+
+Conversa até agora:
+{history or "(início da conversa)"}
+
+Trechos da base de conhecimento:
+{context}
+
+Pergunta: {question}
+"""
