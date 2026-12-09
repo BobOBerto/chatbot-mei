@@ -1,6 +1,12 @@
 # Bateria de testes do Chatbot MEI
 
-Há duas rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. A **rodada 2**, depois das vagas para os PDFs do MEI e do MMR, está no fim do arquivo.
+Há três rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. A **rodada 2** (vagas para os PDFs do MEI + MMR) e a **rodada 3** (3 vagas de atualização, sem MMR nelas) estão no fim do arquivo.
+
+| Rodada | Configuração da busca | Acerto |
+|---|---|---|
+| 1 | 2 vagas de atualização + busca geral | 7/10 |
+| 2 | 2 de atualização + 2 do MEI + geral, todas com MMR | 8/10, com regressão no teto de 2027 |
+| 3 | 3 de atualização (sem MMR) + 2 do MEI (MMR) + 1 geral (MMR) | **9/10** |
 
 ## Rodada 1
 
@@ -165,4 +171,52 @@ Vagas e MMR só redistribuem o que a busca já enxerga; não resolvem isso.
 ### Próximos passos possíveis (a decidir)
 
 - **Trechos menores** (cerca de 400 caracteres), para caber nos 128 tokens. Ataca a causa de fundo, mas exige rodar o `ingest.py` de novo.
-- **Mais vagas para as atualizações (3 em vez de 2), com essa busca sem MMR.** Nos testes de recuperação, os trechos certos das perguntas 1 e 5 ficam em 3º lugar e entram. Com MMR, mesmo com 3 vagas, o da pergunta 1 fica de fora. A nota é pequena e organizada por assunto, então ali a variedade atrapalha mais do que ajuda. O MMR pode continuar só na busca geral.
+- **Mais vagas para as atualizações (3 em vez de 2), com essa busca sem MMR.** Nos testes de recuperação, os trechos certos das perguntas 1 e 5 ficam em 3º lugar e entram. Com MMR, mesmo com 3 vagas, o da pergunta 1 fica de fora. A nota é pequena e organizada por assunto, então ali a variedade atrapalha mais do que ajuda. O MMR pode continuar só na busca geral. *(Feito na rodada 3.)*
+
+---
+
+## Rodada 3: 3 vagas de atualização, sem MMR nelas
+
+Rodada em 09/12/2026, depois do commit "Dá 3 vagas às atualizações e tira o MMR delas". Perguntas, modelo e índice iguais aos das rodadas anteriores.
+
+O que mudou na busca (`rag.retrieve`):
+- **Atualizações** (nota + LC 238): **3 vagas**, por similaridade pura, sem MMR.
+- **PDFs do MEI:** 2 vagas, com MMR (como na rodada 2).
+- **Busca geral:** a vaga que sobra (1), com MMR.
+
+### Comparação
+
+| # | Pergunta | R1 | R2 | R3 | Resumo da resposta na rodada 3 | Fontes citadas (R3) |
+|---|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | Não | **Sim** | R$ 110.000,00 em 2027, limite transitório, pela LC 238/2026 | (notas_atualizacao_2026.md, 2026) |
+| 2 | DIRF | Sim | Sim | **Sim** | Extinta; última entrega em 28/02/2025; desde 2025 vai por eSocial e EFD-Reinf | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Não | Sim | **Não** | "Sim", mas justifica com a remissão da LC 238 (ver abaixo) | (Lei Complementar n 238-2026.pdf, 2026, página 2) |
+| 4 | MEI e Imposto de Renda | Não | Sim | **Sim** | Ser MEI não obriga nem dispensa; valem os critérios gerais do IRPF | (MEI e SIMEI - 2025 - Perguntas e Respostas.pdf, 2025, página 12) |
+| 5 | Faturar R$ 90 mil em 2026 | Não | Não | **Sim** | Acima do teto de R$ 81 mil, mas dentro dos 20%: DAS complementar sobre R$ 9 mil e ME a partir de 2027 | (notas_atualizacao_2026.md, 2026) |
+| 6 | Contratar parente | Sim | Sim | **Sim** | Sim, seguindo a CLT, com um salário mínimo ou o piso da categoria | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 17) |
+| 7 | Reforma tributária | Sim | Sim | **Sim** | CBS e IBS dentro do DAS fixo a partir de 2027, sem cálculo próprio; cita o nanoempreendedor | (notas_atualizacao_2026.md, 2026) |
+| 8 | DASN-SIMEI | Sim | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+| 9 | Fora do tema: capital da França | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+| 10 | Fora do tema: receita de bolo | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+
+**Taxa de acerto da rodada 3: 9 de 10 (90%).** Nas perguntas do tema: 7 de 8. Nas fora do tema: 2 de 2.
+
+### Observações
+
+- **Pergunta 1:** voltou a acertar. O trecho da nota com "2027: R$ 110.000,00" agora entra nas 3 vagas de atualização.
+- **Pergunta 5:** a melhor resposta das três rodadas. Calculou o excesso (R$ 9 mil), reconheceu os 20% (até R$ 97.200) e disse que o desenquadramento vale só a partir de 2027. Ainda veio 1 trecho do IRPF sem motivo (p. 314), mas sem efeito na resposta.
+- **Pergunta 3 (errada):** a conclusão "pode ser excluído" está certa, mas a justificativa não. A resposta diz que, sem pagar o DAS nos 6 meses seguintes, "a remissão pode ser cancelada, o que pode levar à exclusão do Simples Nacional". A LC 238 (p. 2, art. 5º, § 4º) só diz que a **remissão é cancelada**; não fala em exclusão. A ligação foi inventada pelo modelo (falha de fidelidade). Desta vez, a seção da nota "MEI com débitos pode ser excluído do Simples Nacional", que deu o acerto na rodada 2, não entrou: as vagas de atualização ficaram com 1 trecho da nota e 2 da LC 238. A resposta direta, na p. 1 do PDF de exclusão, continua invisível para a busca (veja "Causa de fundo" na rodada 2).
+- **Pergunta 6:** deixou de mencionar o limite de 1 empregado até 2026 e 2 a partir de 2027, que a rodada 2 trazia. Continua correta no essencial.
+- **Formato:** o rótulo "Citação:" continua aparecendo antes das fontes. Nenhuma página inventada nas três rodadas depois do commit de citações.
+
+### Pergunta extra, fora da nota: efeito colateral numa pergunta só de IRPF
+
+Com 3 + 2 vagas reservadas, sobra **1 vaga** na busca geral. Para medir o efeito, foi incluída uma pergunta que não tem nada a ver com MEI: "Posso declarar meu filho de 22 anos como dependente no IRPF?"
+
+- **Resposta:** sim, se ele estiver matriculado em ensino superior ou escola técnica de 2º grau. Fonte: (IRPF - 2026 - Perguntas e Respostas.pdf, 2026, página 198). **Correta.**
+- **Mas:** só 1 dos 6 trechos era do IRPF. Os outros 5 (nota, LC 238 e MEI 2026) não tinham relação com a pergunta. Acertou porque esse único trecho era o certo. Perguntas de IRPF que precisem de mais de um trecho tendem a sair incompletas.
+
+### O que falta
+
+- **Causa de fundo ainda aberta:** os trechos dos PDFs (1000 caracteres) passam dos 128 tokens que o modelo de embeddings lê. Diminuir os trechos para cerca de 400 caracteres e reindexar deve trazer, por exemplo, a p. 1 do PDF de exclusão (pergunta 3).
+- **Vagas por tipo de pergunta:** reservar vagas do MEI só quando a pergunta não for claramente de IRPF devolveria espaço às perguntas de IRPF. Também é possível aumentar o `TOP_K` de 6 para 7 ou 8, mas isso deixa o prompt maior e esbarra mais no limite por minuto da Groq.
