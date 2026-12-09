@@ -37,13 +37,18 @@ DOCS_DIR = os.path.abspath(
 # Notas de atualização escritas à mão (dentro do repositório)
 NOTES_DIR = os.path.join(PROJECT_DIR, "conhecimento")
 
-# Onde o banco vetorial fica salvo. Vem do .env porque o Chroma não consegue
-# reabrir o índice quando o caminho tem acento (ex.: "Estágio"). Se a variável
-# não existir, usa chroma_db/ dentro do projeto (ignorado pelo Git).
+# Onde o banco vetorial fica salvo. Pode vir do .env (ou dos secrets da nuvem).
+# Sem a variável: no Windows, uma pasta fora do projeto, porque o Chroma não
+# consegue reabrir o índice quando o caminho tem acento (ex.: "Estágio"); no
+# Linux (Streamlit Community Cloud), chroma_db/ dentro do projeto (ignorado pelo Git).
+DEFAULT_CHROMA_DIR = "C:/chroma/chatbot-mei" if sys.platform == "win32" else "chroma_db"
 CHROMA_DIR = os.path.abspath(
-    os.path.join(PROJECT_DIR, os.getenv("CHROMA_DIR", "chroma_db"))
+    os.path.join(PROJECT_DIR, os.getenv("CHROMA_DIR") or DEFAULT_CHROMA_DIR)
 )
 COLLECTION = "mei_receita"
+
+# Arquivo gravado só quando o ingest termina: sem ele, o índice está incompleto
+INDEX_DONE_FILE = os.path.join(CHROMA_DIR, "indice_completo.txt")
 
 # Modelo de embeddings multilíngue: entende português melhor que o all-MiniLM
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -75,6 +80,11 @@ def get_embeddings():
     cabe na memória do Streamlit Community Cloud.
     """
     return FastEmbedEmbeddings(model_name=EMBEDDING_MODEL)
+
+
+def index_exists() -> bool:
+    """True se o banco vetorial já foi criado por completo."""
+    return os.path.isfile(INDEX_DONE_FILE)
 
 
 def get_vectorstore(embeddings=None):

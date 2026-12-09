@@ -127,7 +127,8 @@ def safe_remove_db(path: str):
     shutil.rmtree(path)
 
 
-def main():
+def build_index():
+    """Cria o banco vetorial do zero. Usado pelo comando abaixo e pelo app.py."""
     print(f"Lendo documentos de: {rag.DOCS_DIR}")
     pdfs = load_pdfs()
     notes = load_notes()
@@ -151,8 +152,12 @@ def main():
         store.add_documents(chunks[start:start + batch])
         print(f"  {min(start + batch, len(chunks))}/{len(chunks)}")
 
+    # Marca o índice como completo (o app confere este arquivo)
+    with open(rag.INDEX_DONE_FILE, "w", encoding="utf-8") as marker:
+        marker.write(f"{len(chunks)} trechos\n")
+
     print(f"Pronto! Banco salvo em: {rag.CHROMA_DIR}")
 
 
 if __name__ == "__main__":
-    main()
+    build_index()

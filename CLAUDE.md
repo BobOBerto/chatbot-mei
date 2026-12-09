@@ -32,7 +32,7 @@ Além dos PDFs, `conhecimento/*.md` (dentro do repositório) traz notas de atual
 ### Estrutura do código
 
 - `rag.py`: configuração (caminhos, modelos), embeddings, banco vetorial, LLM e prompt
-- `ingest.py`: lê os PDFs e as notas, divide em trechos e salva o Chroma na pasta de `CHROMA_DIR` (do `.env`). Rodar de novo sempre que os documentos mudarem, **com o app parado**. O caminho do banco não pode ter acentos, porque o Chroma não consegue reabrir o índice; por isso ele fica fora do projeto (ex.: `C:/chroma/chatbot-mei`).
+- `ingest.py`: lê os PDFs e as notas, divide em trechos e salva o Chroma na pasta de `CHROMA_DIR`. Rodar de novo sempre que os documentos mudarem, **com o app parado**. O caminho do banco não pode ter acentos, porque o Chroma não consegue reabrir o índice. Por isso, no Windows, o padrão fica fora do projeto (`C:/chroma/chatbot-mei`); no Linux (Community Cloud), fica em `chroma_db/`. Se o índice não existir, o `app.py` chama `ingest.build_index()` sozinho.
 - `app.py`: interface Streamlit (chat, streaming, fontes, perguntas sugeridas)
 - Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` (multilíngue). LLM: `openai/gpt-oss-120b` na Groq.
 

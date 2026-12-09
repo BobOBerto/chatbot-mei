@@ -1,10 +1,11 @@
 # app.py — interface do Chatbot MEI
-# Antes da 1ª execução, crie o banco:   python ingest.py
-# Para rodar:                           python -m streamlit run app.py
+# Para rodar:   python -m streamlit run app.py
+# Se o banco de conhecimento não existir, o app o cria sozinho na 1ª vez.
 import os
 
 import streamlit as st
 
+import ingest
 import rag
 
 st.set_page_config(page_title="Chatbot MEI", page_icon="💼")
@@ -15,19 +16,26 @@ if not os.getenv("GROQ_API_KEY"):
     st.error("Configure a chave GROQ_API_KEY no arquivo .env")
     st.stop()
 
-if not os.path.exists(rag.CHROMA_DIR):
-    st.error("Banco de conhecimento não encontrado. Rode antes: python ingest.py")
-    st.stop()
 
+# 2. RECURSOS (carregados uma vez só por servidor, graças ao cache)
 
-# 2. RECURSOS (carregados uma vez só, graças ao cache)
-
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_resources():
+    # No 1º acesso na nuvem o banco ainda não existe: cria a partir de base/
+    if not rag.index_exists():
+        ingest.build_index()
     return rag.get_vectorstore(), rag.get_llm()
 
 
-with st.spinner("Preparando o chatbot..."):
+if rag.index_exists():
+    loading_message = "Preparando o chatbot..."
+else:
+    loading_message = (
+        "Preparando a base de conhecimento pela primeira vez. "
+        "Isso pode levar alguns minutos..."
+    )
+
+with st.spinner(loading_message):
     store, llm = load_resources()
 
 
