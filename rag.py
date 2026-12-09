@@ -106,8 +106,18 @@ def get_embeddings():
 
 
 def index_exists() -> bool:
-    """True se o banco vetorial já foi criado por completo."""
-    return os.path.isfile(INDEX_DONE_FILE)
+    """True se o banco vetorial foi criado por completo a partir da base atual.
+
+    A 1ª linha do marcador é a assinatura dos arquivos da base no momento da
+    indexação. Se algum PDF ou nota mudou desde então, o índice está velho.
+    """
+    if not os.path.isfile(INDEX_DONE_FILE):
+        return False
+    import ingest  # aqui dentro: o ingest.py também importa este módulo
+
+    with open(INDEX_DONE_FILE, encoding="utf-8") as marker:
+        saved = marker.readline().strip()
+    return saved == ingest.base_signature()
 
 
 def get_vectorstore(embeddings=None):

@@ -2,6 +2,7 @@
 # Rode uma vez (e de novo sempre que mudar os documentos):
 #   python ingest.py
 import glob
+import hashlib
 import os
 import shutil
 
@@ -10,6 +11,24 @@ from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
 import rag
+
+
+def base_signature() -> str:
+    """Assinatura (hash) dos arquivos da base: nome, tamanho e data de cada um.
+
+    Muda sempre que um PDF de base/ ou uma nota de conhecimento/ entra, sai
+    ou é alterado. Fica gravada no marcador do índice; se não bater com a
+    atual, o índice está desatualizado e precisa ser recriado.
+    """
+    paths = sorted(
+        glob.glob(os.path.join(rag.DOCS_DIR, "*.pdf"))
+        + glob.glob(os.path.join(rag.NOTES_DIR, "*.md"))
+    )
+    digest = hashlib.sha256()
+    for path in paths:
+        info = os.stat(path)
+        digest.update(f"{os.path.basename(path)}|{info.st_size}|{info.st_mtime_ns}\n".encode("utf-8"))
+    return digest.hexdigest()
 
 
 def load_pdfs():
@@ -154,9 +173,10 @@ def build_index():
         store.add_documents(chunks[start:start + batch])
         print(f"  {min(start + batch, len(chunks))}/{len(chunks)}")
 
-    # Marca o índice como completo (o app confere este arquivo)
+    # Marca o índice como completo, com a assinatura da base que o gerou
+    # (o app confere este arquivo em rag.index_exists)
     with open(rag.INDEX_DONE_FILE, "w", encoding="utf-8") as marker:
-        marker.write(f"{len(chunks)} trechos\n")
+        marker.write(f"{base_signature()}\n{len(chunks)} trechos\n")
 
     print(f"Pronto! Banco salvo em: {rag.CHROMA_DIR}")
 
