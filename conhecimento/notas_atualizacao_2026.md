@@ -19,6 +19,19 @@ A mesma lei:
 
 Fontes: Lei Complementar nº 238/2026; Ministério do Empreendedorismo, página "Teto do MEI" (gov.br/memp/pt-br/teto-do-mei).
 
+### Dúvidas comuns sobre o teto
+
+Resumo, com palavras próprias, da página "Teto do MEI" do Ministério do Empreendedorismo (gov.br/memp/pt-br/teto-do-mei, modificada em 16/09/2026). A página é anterior à sanção da lei e ainda fala do aumento como projeto. Os pontos abaixo continuam válidos, porque seguem as regras do Simples Nacional.
+
+- **O valor do DAS muda com o novo teto?** Não. O aumento do limite de faturamento não altera o valor mensal do DAS. O DAS só muda quando o salário mínimo é reajustado.
+- **E quem abre o MEI no meio do ano?** O limite é proporcional aos meses de atividade. Com o teto de R$ 81 mil (até 2026), são R$ 6.750 por mês de atividade.
+- **E se eu faturar mais que o limite?**
+  - Excesso de até 20% (até R$ 97.200 com o teto de R$ 81 mil): o MEI paga um DAS complementar sobre o valor excedente e passa a ser microempresa (ME) a partir do ano seguinte.
+  - Excesso acima de 20%: o desenquadramento é retroativo ao início do ano (1º de janeiro).
+- **O MEI pode contratar parentes?** Sim, desde que siga as regras da CLT. Quando um empregado sai, a vaga pode ser preenchida a qualquer momento.
+- **Quem deixou de ser MEI pode voltar?** Sim, se o faturamento couber no limite. O pedido é feito em janeiro, pelo Portal do Simples Nacional.
+- **Quem chegar a R$ 140 mil em 2028 precisa virar ME?** Não. Só passa a ME quem ultrapassar esse valor ou contratar um terceiro empregado.
+
 ## DIRF foi extinta
 
 A DIRF (Declaração do Imposto sobre a Renda Retido na Fonte) deixou de existir. A última entrega foi até 28 de fevereiro de 2025, referente ao ano-calendário de 2024. A partir do ano-calendário de 2025, as informações sobre rendimentos pagos e retenções na fonte são enviadas mensalmente pelo eSocial e pela EFD-Reinf (Instrução Normativa RFB nº 2.181/2024). Em 2026 não há DIRF a entregar. Os documentos sobre DIRF da base são históricos.
