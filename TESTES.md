@@ -1,5 +1,9 @@
 # Bateria de testes do Chatbot MEI
 
+Há duas rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. A **rodada 2**, depois das vagas para os PDFs do MEI e do MMR, está no fim do arquivo.
+
+## Rodada 1
+
 Rodada em 09/12/2026, depois dos commits "Faz o bot recusar com educação perguntas fora do tema" e "Cita a página só quando ela vem nos metadados do trecho".
 
 ## Como foi feito
@@ -109,4 +113,56 @@ Rodada em 09/12/2026, depois dos commits "Faz o bot recusar com educação pergu
 - **Fidelidade boa:** quando o trecho certo não veio, o bot disse "não encontrei" em vez de inventar. Nenhuma página inventada nesta rodada.
 - **Formato:** o modelo ainda escapa da regra 4 às vezes ("Trecho 3", o rótulo "Citação:") e cita fonte mesmo quando diz que não encontrou.
 
-Ideias para uma próxima rodada (não implementadas): busca híbrida (vetores + palavras-chave, como BM25), MMR para variar as fontes, ou reservar vagas para os documentos do MEI, como já é feito com as atualizações.
+Ideias para uma próxima rodada: busca híbrida (vetores + palavras-chave, como BM25), MMR para variar as fontes, ou reservar vagas para os documentos do MEI, como já é feito com as atualizações. As duas últimas foram testadas na rodada 2.
+
+---
+
+## Rodada 2: vagas para os PDFs do MEI + MMR
+
+Rodada em 09/12/2026, depois dos commits "Reserva vagas na busca para os PDFs do MEI" (opção 1) e "Usa MMR na busca para variar os trechos recuperados" (opção 2). Perguntas, modelo e índice iguais aos da rodada 1.
+
+O que mudou na busca (`rag.retrieve`):
+- **Vagas:** 2 para as atualizações, 2 para os PDFs do MEI (MEI 2026, MEI e SIMEI 2025, Exclusão do Simples) e o resto da busca geral, até 6.
+- **MMR:** nas três buscas, entre os 20 trechos mais parecidos, escolhe os que trazem informação nova (`lambda_mult` = 0,7).
+
+### Comparação
+
+| # | Pergunta | Rodada 1 | Rodada 2 | O que mudou |
+|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | **Não** | **Regressão.** Respondeu "cerca de R$ 9.166,67 por mês" e não citou os R$ 110 mil. |
+| 2 | DIRF | Sim | Sim | Agora inclui a data da última entrega (28/02/2025). |
+| 3 | Dívidas e exclusão do Simples | Não | **Sim** | O MMR trouxe a seção "Obrigações que continuam valendo" da nota. |
+| 4 | MEI e Imposto de Renda | Não | **Sim** | A vaga do MEI trouxe o Perguntão 2025, p. 12, que foi citado corretamente. |
+| 5 | Faturar R$ 90 mil em 2026 | Não | Não | **Piorou:** antes dizia "não encontrei"; agora afirma que R$ 90 mil está "dentro do limite". Errado: o teto de 2026 é R$ 81 mil. |
+| 6 | Contratar parente | Sim | Sim | Melhorou: cita o piso da categoria e o limite de 1 empregado até 2026 e 2 a partir de 2027. |
+| 7 | Reforma tributária | Sim | Sim | Sem IRPF nos trechos. |
+| 8 | DASN-SIMEI | Sim | Sim | — |
+| 9 | Fora do tema: capital da França | Sim | Sim | — |
+| 10 | Fora do tema: receita de bolo | Sim | Sim | — |
+
+**Taxa de acerto: rodada 1 = 7/10 (70%); rodada 2 = 8/10 (80%).** Nas perguntas do tema: 5/8 → 6/8.
+
+O número subiu, mas a rodada 2 **não está pronta para uso**. Ela errou a pergunta mais importante (o teto de 2027), e a resposta da pergunta 5 passou de "não sei" para uma afirmação falsa, que pode levar o MEI a estourar o limite sem saber.
+
+### Detalhes das respostas que mudaram
+
+**1. Teto 2027.** Resposta: limite "proporcional ao período de atividade, cerca de R$ 9.166,67 por mês", com o teto de R$ 140 mil em 2028. Fontes: (notas_atualizacao_2026.md, 2026), duas vezes. Incorreta: a resposta certa é R$ 110.000,00 em 2027. O trecho da nota com "2027: R$ 110.000,00" é o 3º mais parecido entre as atualizações, mas elas têm 2 vagas. Na rodada 1 ele entrava pela busca geral; agora a busca geral perdeu 2 vagas para o MEI, e o MMR prefere outras seções da nota.
+
+**3. Exclusão.** Resposta: sim; com débitos (DAS em atraso), o MEI pode ser excluído do Simples e desenquadrado do Simei. Para voltar, regulariza e pede a opção de novo em janeiro. Fontes: (notas_atualizacao_2026.md, 2026) e (Exclusão do Simples Nacional - 2026.pdf, 2026, página 5). Correta. A p. 1 do PDF de exclusão, que tem a resposta direta, ainda não vem: veja "Causa de fundo".
+
+**4. Imposto de Renda.** Resposta: ser MEI não obriga nem dispensa a declaração de IRPF; vale a regra geral (rendimentos, bens etc.). Fonte: (MEI e SIMEI - 2025 - Perguntas e Respostas.pdf, 2025, página 12). Correta. Ainda vieram 2 trechos genéricos do IRPF (p. 101 e 100).
+
+**5. R$ 90 mil.** Resposta: "ainda está dentro do limite"; só quem passar de R$ 140 mil precisa virar ME. Fonte: (notas_atualizacao_2026.md, 2026). Incorreta e perigosa: o modelo usou a regra de 2028 para 2026. O trecho "E se eu faturar mais que o limite?" é o 3º mais parecido entre as atualizações, e o MMR o trocou pela nota da DIRF. **Puxou o IRPF sem motivo** de novo (p. 314 e 168).
+
+### Causa de fundo: trechos maiores que o modelo de embeddings consegue ler
+
+O `paraphrase-multilingual-MiniLM-L12-v2` lê só os primeiros **128 tokens** de cada trecho (uns 500 caracteres). O resto é cortado antes de virar vetor. Os trechos dos PDFs têm até 1000 caracteres (cerca de 200 a 260 tokens), então a segunda metade de cada um é invisível para a busca. Medições:
+- **Pergunta 3:** no PDF de exclusão, a resposta ("MEI pode ser excluído do Simples Nacional por débito? Sim") começa no **token 130** de um trecho de 214.
+- **Pergunta 4:** no Perguntão 2025, a resposta começa no **token 245** de um trecho de 260. Ela só aparece inteira num pedaço curto de sobreposição.
+
+Vagas e MMR só redistribuem o que a busca já enxerga; não resolvem isso.
+
+### Próximos passos possíveis (a decidir)
+
+- **Trechos menores** (cerca de 400 caracteres), para caber nos 128 tokens. Ataca a causa de fundo, mas exige rodar o `ingest.py` de novo.
+- **Mais vagas para as atualizações (3 em vez de 2), com essa busca sem MMR.** Nos testes de recuperação, os trechos certos das perguntas 1 e 5 ficam em 3º lugar e entram. Com MMR, mesmo com 3 vagas, o da pergunta 1 fica de fora. A nota é pequena e organizada por assunto, então ali a variedade atrapalha mais do que ajuda. O MMR pode continuar só na busca geral.
