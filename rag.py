@@ -37,6 +37,10 @@ DOCS_DIR = os.path.abspath(
 # Notas de atualização escritas à mão (dentro do repositório)
 NOTES_DIR = os.path.join(PROJECT_DIR, "conhecimento")
 
+# Fatos que entram em TODO prompt, independentemente da busca. É .txt de
+# propósito: o ingest.py só indexa os .md desta pasta.
+ESSENTIAL_FACTS_FILE = os.path.join(NOTES_DIR, "fatos_essenciais.txt")
+
 # Onde o banco vetorial fica salvo. Pode vir do .env (ou dos secrets da nuvem).
 # Sem a variável: no Windows, uma pasta fora do projeto, porque o Chroma não
 # consegue reabrir o índice quando o caminho tem acento (ex.: "Estágio"); no
@@ -189,9 +193,19 @@ def format_context(docs) -> str:
     return "\n\n".join(parts)
 
 
+def load_essential_facts() -> str:
+    """Lê os fatos essenciais (um por linha). Sem o arquivo, volta vazio."""
+    if not os.path.isfile(ESSENTIAL_FACTS_FILE):
+        return ""
+    with open(ESSENTIAL_FACTS_FILE, encoding="utf-8") as facts:
+        lines = [line.strip() for line in facts if line.strip()]
+    return "\n".join(f"- {line}" for line in lines)
+
+
 def build_prompt(question: str, context: str, history: str = "") -> str:
     """Monta as instruções enviadas ao modelo."""
     today = date.today().strftime("%d/%m/%Y")
+    facts = load_essential_facts() or "(nenhum)"
     return f"""Você é o assistente virtual de atendimento sobre MEI (Microempreendedor
 Individual) e obrigações com a Receita Federal. Hoje é {today}.
 
@@ -203,9 +217,10 @@ Regras:
    exatamente, com esta frase:
    "{OFF_TOPIC_REPLY}"
 1. Responda em português do Brasil, em linguagem simples, para um empreendedor leigo.
-2. Use APENAS as informações dos trechos abaixo. Se a resposta não estiver neles,
-   diga que não encontrou essa informação na base e sugira o Portal do Empreendedor
-   (gov.br/mei) ou a Receita Federal.
+2. Use APENAS as informações dos "Fatos essenciais" e dos trechos abaixo. Os fatos
+   essenciais valem sempre e prevalecem sobre os trechos. Se a resposta não estiver
+   em nenhum deles, diga que não encontrou essa informação na base e sugira o
+   Portal do Empreendedor (gov.br/mei) ou a Receita Federal.
 3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
    e as "Notas de atualização" prevalecem sobre os PDFs. Diga de que ano é a informação.
 4. Cite as fontes no fim da resposta copiando EXATAMENTE a linha "Citação" dos
@@ -220,6 +235,9 @@ Regras:
 
 Conversa até agora:
 {history or "(início da conversa)"}
+
+Fatos essenciais (sempre válidos, prevalecem sobre os trechos):
+{facts}
 
 Trechos da base de conhecimento:
 {context}
