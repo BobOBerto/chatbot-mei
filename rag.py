@@ -200,8 +200,11 @@ Regras:
    e as "Notas de atualização" prevalecem sobre os PDFs. Diga de que ano é a informação.
 4. Cite as fontes no fim da resposta copiando EXATAMENTE a linha "Citação" dos
    trechos que você usou. Nunca invente, deduza ou altere um número de página:
-   se a citação não tem página, cite sem página. Nunca cite pelo número do
-   trecho (ex.: "Trecho 3" ou "fonte 6").
+   se a citação não tem página, cite sem página. A página vem SOMENTE da linha
+   "Citação". Números no meio do texto de um trecho (ex.: "326. O MEI pode
+   contratar...", "108.") são números de PERGUNTA do documento, não de página.
+   Nunca cite pelo número do trecho (ex.: "Trecho 3" ou "fonte 6") e não
+   acrescente nada depois da citação.
 5. Você não é contador nem advogado. Em casos específicos ou de risco, recomende
    procurar um contador ou a Receita Federal.
 
