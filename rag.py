@@ -61,7 +61,7 @@ TOP_K = 6
 
 # Quantas dessas vagas ficam reservadas para as fontes de atualização
 # (notas de conhecimento/ e os PDFs abaixo), que prevalecem sobre os PDFs antigos
-UPDATE_K = 2
+UPDATE_K = 3
 
 # PDFs que trazem mudanças recentes. As notas .md já contam como atualização.
 UPDATE_PDFS = {"Lei Complementar n 238-2026.pdf"}
@@ -125,7 +125,9 @@ def retrieve(store, query: str):
     Ordem: UPDATE_K vagas para as atualizações (senão os PDFs antigos escondem
     a regra nova, ex.: LC 238/2026), MEI_K vagas para os PDFs do MEI (senão o
     IRPF ocupa tudo) e o resto da busca geral, até TOP_K, sem repetir trechos.
-    Cada busca usa MMR, para os trechos não repetirem o mesmo assunto.
+    As buscas do MEI e a geral usam MMR, para não repetir o mesmo assunto.
+    A das atualizações não: a nota é pequena e dividida por assunto, e lá o
+    MMR trocava o trecho certo (ex.: o teto de 2027) por outro "diferente".
     """
     # Transforma a pergunta em vetor uma vez só e reaproveita nas três buscas
     vector = store.embeddings.embed_query(query)
@@ -136,7 +138,7 @@ def retrieve(store, query: str):
         )
 
     groups = [
-        search(UPDATE_K, {"atualizacao": True}),
+        store.similarity_search_by_vector(vector, k=UPDATE_K, filter={"atualizacao": True}),
         search(MEI_K, {"arquivo": {"$in": MEI_PDFS}}),
         search(TOP_K),
     ]
