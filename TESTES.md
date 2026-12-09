@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há seis rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 estão no fim do arquivo, em ordem. A configuração atual do código é a da **rodada 6**.
+Há seis rodadas com as mesmas 10 perguntas e uma rodada final com 4 delas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 e a rodada final estão no fim do arquivo, em ordem. A busca e o prompt atuais são os da **rodada 6**.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Há seis rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As 
 | 4 | Igual à 3, com trechos dos PDFs de 400 caracteres (antes, 1000) | 8/10 | Errada |
 | 5 | Trechos de 400 caracteres e `TOP_K` 10: 3 de atualização + 2 do MEI + 5 gerais | 8/10 | Parcialmente certa |
 | 6 | Igual à 5, com a regra 4 do prompt explicando que números no texto são de pergunta, não de página | **9/10** | Certa |
+| Final | Igual à 6, com duas seções novas na nota de atualização (MEI e IRPF; volta ao Simei). Só as perguntas 1, 3, 4 e 8 | 3/4: a 4 foi corrigida, a 3 piorou | — |
 
 ## Rodada 1
 
@@ -359,3 +360,27 @@ O acerto é o mesmo (9/10), mas com uma base melhor:
 - perguntas de IRPF têm 5 vagas gerais, contra 1.
 
 O que falta é a **pergunta 4** (MEI e IRPF), pelos caminhos citados na rodada 5 (BM25 ou uma nota curada), e a data de reingresso no Simei na **pergunta 3**.
+
+---
+
+## Rodada final: nota sobre MEI e IRPF e sobre a volta ao Simei
+
+Rodada em 09/12/2026, com a busca e o prompt congelados (os mesmos da rodada 6). A única mudança foi o acréscimo de duas seções a `conhecimento/notas_atualizacao_2026.md` (commit "Acrescenta às notas MEI e IRPF e a volta ao Simei"):
+- "MEI precisa declarar Imposto de Renda?", tirada do MEI e SIMEI 2025, p. 12;
+- "Como voltar ao Simei depois da exclusão", tirada do PDF de exclusão, p. 5.
+
+O índice foi refeito com `python ingest.py` (4221 trechos). Foram testadas só as perguntas que a nota devia corrigir (3 e 4) e duas que estavam certas, como controle (1 e 8).
+
+| # | Pergunta | R6 | Final | Resposta na rodada final | Fontes citadas |
+|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | **Sim** | R$ 110.000,00 em 2027, limite transitório | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Sim | **Não** | Começa certa (débitos levam à exclusão e ao desenquadramento do Simei), mas repete que a nova opção é "a partir de setembro de 2026" e depois a resposta degenera numa sequência de caracteres invisíveis, sem terminar | nenhuma (a resposta foi cortada antes da citação) |
+| 4 | MEI e Imposto de Renda | Não | **Sim** | Ser MEI, por si só, não obriga nem dispensa; valem os critérios gerais do IRPF | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 8 | DASN-SIMEI | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+
+**Resultado: 3 de 4.** As duas perguntas de controle (1 e 8) continuam certas. A 4 passou a acertar. A 3, que estava certa na rodada 6, piorou.
+
+### Observações
+
+- **Pergunta 4:** a seção nova entrou nas vagas de atualização (os dois primeiros trechos) e a resposta segue a regra do Perguntão 2025. Ressalvas: diz, por conta própria, que a "receita do MEI" entra nos rendimentos tributáveis, o que não está nos trechos, e usa o formato "【Citação: ...】". O conteúdo central está certo.
+- **Pergunta 3:** a seção sobre a volta ao Simei foi dividida em trechos, e a busca trouxe só o trecho com a linha "Fonte", não o que diz "janeiro". Esse trecho tomou a vaga de atualização que antes ia para "Obrigações que continuam valendo em 2026". O trecho do PDF de exclusão, p. 5, com a pergunta 17, veio na busca, mas o modelo voltou a dar a data de setembro. A resposta degenerou: depois do texto, saiu uma longa sequência de caracteres invisíveis, e a citação não chegou a aparecer. Pela regra do CLAUDE.md, nenhuma outra rodada foi feita para ver se isso se repete.
