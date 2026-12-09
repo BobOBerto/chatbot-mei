@@ -35,6 +35,9 @@ htmlcov/
 chroma_db/
 *.faiss
 
+# Skills do Claude Code (as do Streamlit são links para dentro do venv)
+.claude/skills/
+
 # IDEs e sistema operacional
 .vscode/
 .idea/
