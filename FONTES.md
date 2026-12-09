@@ -1,6 +1,6 @@
 # Fontes da base de conhecimento
 
-Levantamento feito em 08/12/2026 e atualizado em 09/12/2026. Os arquivos baixados ficam na pasta `../MEI-Receita Federal/`, fora do repositório.
+Levantamento feito em 08/12/2026 e atualizado em 09/12/2026. Os PDFs indexados ficam na pasta `base/` do repositório, para o deploy no Streamlit Community Cloud. O histórico continua fora, em `../MEI-Receita Federal/historico/`.
 
 ## Base atual
 
@@ -16,7 +16,7 @@ Indexados pelo `ingest.py` (PDFs da pasta principal + notas de `conhecimento/`):
 | IRPF - 2026 - Perguntas e Respostas.pdf | Receita Federal, P&R IRPF, versão 1 | Exercício 2026 (ano-calendário 2025) | Substituiu o antigo "DIRF - 2024", que era o P&R do IRPF 2024 |
 | notas_atualizacao_2026.md | Notas curadas (pasta `conhecimento/` do repositório) | 08/12/2026 | Cobre LC 238/2026, resumo da página "Teto do MEI", extinção da DIRF, reforma tributária |
 
-Guardado sem indexar (subpasta `historico/`, que o `ingest.py` não lê):
+Guardado sem indexar (em `../MEI-Receita Federal/historico/`, fora do repositório):
 
 | Arquivo | Origem | Data | Situação |
 |---|---|---|---|

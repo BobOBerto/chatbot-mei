@@ -17,7 +17,7 @@ Lucas, estudante de Ciência da Computação, **aprendendo a usar o Claude Code 
 
 ## Base de conhecimento
 
-Os PDFs ficam **fora do repositório**, na pasta irmã `../MEI-Receita Federal/`:
+Os PDFs ficam na pasta `base/` do repositório, para o deploy no Streamlit Community Cloud. O histórico fica fora, em `../MEI-Receita Federal/historico/`:
 
 - `MEI e SIMEI - 2025 - Perguntas e Respostas.pdf`
 - `MEI - 2026 - Perguntas e Respostas.pdf`
@@ -25,7 +25,7 @@ Os PDFs ficam **fora do repositório**, na pasta irmã `../MEI-Receita Federal/`
 - `Exclusão do Simples Nacional - 2026.pdf`
 - `FAQ - Sebrae - Reforma Tributária - 2026.pdf`
 - `IRPF - 2026 - Perguntas e Respostas.pdf`
-- `historico/DIRF - 2025 - Perguntas e Respostas.pdf`: guardado só como histórico. **Não é indexado**, porque o `ingest.py` lê apenas os PDFs da pasta principal, e não os das subpastas.
+- `../MEI-Receita Federal/historico/DIRF - 2025 - Perguntas e Respostas.pdf`: guardado só como histórico, fora do repositório. **Não é indexado**.
 
 Além dos PDFs, `conhecimento/*.md` (dentro do repositório) traz notas de atualização curadas, que também são indexadas.
 
@@ -38,7 +38,7 @@ Além dos PDFs, `conhecimento/*.md` (dentro do repositório) traz notas de atual
 
 Regras:
 
-- **Não copie os PDFs para dentro do repositório** nem os versione. O caminho da pasta vem de uma variável no `.env` (`DOCS_DIR`).
+- Os PDFs indexados ficam versionados em `base/` (decisão do Lucas, para o deploy). O caminho vem do `DOCS_DIR` (padrão: `base`).
 - Guarde em cada trecho indexado: nome do arquivo, ano e número da página.
 - Quando documentos de anos diferentes discordarem, **prevalece o mais recente**, e a resposta deve dizer o ano da fonte.
 

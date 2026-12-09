@@ -14,9 +14,10 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 # Carrega o .env que fica na raiz do projeto
 load_dotenv(os.path.join(PROJECT_DIR, ".env"))
 
-# Pasta com os PDFs da Receita (fora do repositório). Caminho relativo ao projeto.
+# Pasta com os PDFs da Receita (base/, dentro do repositório, para o deploy).
+# Caminho relativo ao projeto.
 DOCS_DIR = os.path.abspath(
-    os.path.join(PROJECT_DIR, os.getenv("DOCS_DIR", "../MEI-Receita Federal"))
+    os.path.join(PROJECT_DIR, os.getenv("DOCS_DIR", "base"))
 )
 
 # Notas de atualização escritas à mão (dentro do repositório)
