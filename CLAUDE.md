@@ -95,9 +95,18 @@ Mantenha a arquitetura simples: uma cadeia RAG direta (recuperar → montar o pr
 
 ## Git
 
-- Branch principal: `main`. O remoto será um repositório **privado** no GitHub.
+- Branch principal: `main`. O remoto é um repositório **público** no GitHub.
 - Commits pequenos, com mensagens em português que dizem o que mudou (ex.: `Adiciona leitura dos PDFs da Receita`).
-- Nunca faça `push` sem o Lucas pedir.
+- O `push` é feito quando o Lucas pedir, e só nesse caso.
+
+## Até a entrega (10/12)
+
+A busca está aprovada como está (rodada 6, 9/10). Até a entrega:
+
+- Não alterar `retrieve()`, `TOP_K`, `UPDATE_K`, `MEI_K`, o MMR, o tamanho dos trechos nem o prompt sem o Lucas pedir.
+- No máximo uma rodada de testes por mudança.
+- Se uma mudança piorar uma pergunta que estava certa, reverter com `git revert` em vez de tentar outro ajuste.
+- Não terminar relatórios com "próximos passos" sem o Lucas pedir.
 
 ## Código
 
