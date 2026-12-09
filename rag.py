@@ -57,7 +57,7 @@ EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 LLM_MODEL = "openai/gpt-oss-120b"
 
 # Quantos trechos buscar para cada pergunta
-TOP_K = 6
+TOP_K = 10  # trechos curtos (~400 caracteres): 10 cabem no espaço de 4 dos antigos
 
 # Quantas dessas vagas ficam reservadas para as fontes de atualização
 # (notas de conhecimento/ e os PDFs abaixo), que prevalecem sobre os PDFs antigos
