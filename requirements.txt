@@ -1,9 +1,9 @@
-streamlit
-python-dotenv
-langchain-community
-langchain-text-splitters
-langchain-chroma
-langchain-groq
-pypdf
-fastembed
-pysqlite3-binary; sys_platform == "linux"
+streamlit==1.68.0
+python-dotenv==1.2.4
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+langchain-chroma==1.2.0
+langchain-groq==1.2.1
+pypdf==7.3.1
+fastembed==0.9.1
+pysqlite3-binary==0.5.4.post2; sys_platform == "linux"
