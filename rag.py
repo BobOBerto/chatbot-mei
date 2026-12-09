@@ -125,15 +125,24 @@ def get_llm():
     return ChatGroq(model=LLM_MODEL, temperature=0)
 
 
+def citation(meta: dict) -> str:
+    """Citação de um trecho, só com o que está nos metadados.
+
+    PDFs: (arquivo, ano, página N). Notas de atualização não têm página:
+    (arquivo, ano).
+    """
+    page = meta.get("pagina")
+    parts = [str(meta.get("arquivo")), str(meta.get("ano"))]
+    if page not in (None, "", "-"):
+        parts.append(f"página {page}")
+    return "(" + ", ".join(parts) + ")"
+
+
 def format_context(docs) -> str:
-    """Junta os trechos recuperados, cada um com a sua fonte."""
+    """Junta os trechos recuperados, cada um com a citação pronta para copiar."""
     parts = []
     for i, doc in enumerate(docs, start=1):
-        meta = doc.metadata
-        parts.append(
-            f"[{i}] Fonte: {meta.get('arquivo')} | ano {meta.get('ano')} | "
-            f"página {meta.get('pagina', '-')}\n{doc.page_content}"
-        )
+        parts.append(f"Trecho {i}\nCitação: {citation(doc.metadata)}\n{doc.page_content}")
     return "\n\n".join(parts)
 
 
@@ -156,7 +165,10 @@ Regras:
    (gov.br/mei) ou a Receita Federal.
 3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
    e as "Notas de atualização" prevalecem sobre os PDFs. Diga de que ano é a informação.
-4. Cite as fontes no fim da resposta, no formato: (arquivo, ano, página).
+4. Cite as fontes no fim da resposta copiando EXATAMENTE a linha "Citação" dos
+   trechos que você usou. Nunca invente, deduza ou altere um número de página:
+   se a citação não tem página, cite sem página. Nunca cite pelo número do
+   trecho (ex.: "Trecho 3" ou "fonte 6").
 5. Você não é contador nem advogado. Em casos específicos ou de risco, recomende
    procurar um contador ou a Receita Federal.
 

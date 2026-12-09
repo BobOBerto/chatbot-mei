@@ -122,9 +122,7 @@ if question:
                 sources = []
             else:
                 sources = list(dict.fromkeys(
-                    f"{d.metadata.get('arquivo')} — {d.metadata.get('ano')}, "
-                    f"p. {d.metadata.get('pagina')}"
-                    for d in docs
+                    rag.citation(d.metadata).strip("()") for d in docs
                 ))
             show_sources(sources)
 
