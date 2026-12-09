@@ -75,6 +75,12 @@ MEI_PDFS = [
 ]
 MEI_K = 2
 
+# MMR (Relevância Marginal Máxima): entre os FETCH_K trechos mais parecidos,
+# escolhe os que trazem informação nova, para não repetir o mesmo assunto.
+# MMR_LAMBDA perto de 1 = mais relevância; perto de 0 = mais variedade.
+FETCH_K = 20
+MMR_LAMBDA = 0.7
+
 # Resposta fixa para perguntas fora do tema. O app.py reconhece o início dela
 # para não mostrar as fontes nesses casos.
 OFF_TOPIC_START = "Desculpe, essa pergunta foge do meu tema."
@@ -119,13 +125,20 @@ def retrieve(store, query: str):
     Ordem: UPDATE_K vagas para as atualizações (senão os PDFs antigos escondem
     a regra nova, ex.: LC 238/2026), MEI_K vagas para os PDFs do MEI (senão o
     IRPF ocupa tudo) e o resto da busca geral, até TOP_K, sem repetir trechos.
+    Cada busca usa MMR, para os trechos não repetirem o mesmo assunto.
     """
     # Transforma a pergunta em vetor uma vez só e reaproveita nas três buscas
     vector = store.embeddings.embed_query(query)
+
+    def search(k, filter=None):
+        return store.max_marginal_relevance_search_by_vector(
+            vector, k=k, fetch_k=FETCH_K, lambda_mult=MMR_LAMBDA, filter=filter
+        )
+
     groups = [
-        store.similarity_search_by_vector(vector, k=UPDATE_K, filter={"atualizacao": True}),
-        store.similarity_search_by_vector(vector, k=MEI_K, filter={"arquivo": {"$in": MEI_PDFS}}),
-        store.similarity_search_by_vector(vector, k=TOP_K),
+        search(UPDATE_K, {"atualizacao": True}),
+        search(MEI_K, {"arquivo": {"$in": MEI_PDFS}}),
+        search(TOP_K),
     ]
 
     picked, seen = [], set()
