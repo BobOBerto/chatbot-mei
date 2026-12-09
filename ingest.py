@@ -14,20 +14,24 @@ import rag
 
 
 def base_signature() -> str:
-    """Assinatura (hash) dos arquivos da base: nome, tamanho e data de cada um.
+    """Assinatura (hash) da base: versão do índice + nome e conteúdo de cada arquivo.
 
     Muda sempre que um PDF de base/ ou uma nota de conhecimento/ entra, sai
-    ou é alterado. Fica gravada no marcador do índice; se não bater com a
-    atual, o índice está desatualizado e precisa ser recriado.
+    ou tem o conteúdo alterado, e quando rag.INDEX_VERSION aumenta. Usa o
+    conteúdo, e não a data: um clone novo do repositório (como no Community
+    Cloud) muda as datas sem mudar nada. Fica gravada no marcador do índice;
+    se não bater com a atual, o índice está desatualizado e precisa ser recriado.
     """
     paths = sorted(
         glob.glob(os.path.join(rag.DOCS_DIR, "*.pdf"))
         + glob.glob(os.path.join(rag.NOTES_DIR, "*.md"))
     )
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(f"versao {rag.INDEX_VERSION}\n".encode("utf-8"))
     for path in paths:
-        info = os.stat(path)
-        digest.update(f"{os.path.basename(path)}|{info.st_size}|{info.st_mtime_ns}\n".encode("utf-8"))
+        digest.update(os.path.basename(path).encode("utf-8") + b"\n")
+        with open(path, "rb") as file:
+            for block in iter(lambda: file.read(1 << 20), b""):
+                digest.update(block)
     return digest.hexdigest()
 
 

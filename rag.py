@@ -54,6 +54,11 @@ COLLECTION = "mei_receita"
 # Arquivo gravado só quando o ingest termina: sem ele, o índice está incompleto
 INDEX_DONE_FILE = os.path.join(CHROMA_DIR, "indice_completo.txt")
 
+# Versão do formato do índice. Aumente quando mudar o que o ingest.py grava
+# (metadados, divisão em trechos): o app recria o índice mesmo sem mudança
+# nos arquivos. 2 = trechos das notas com o título da seção ("secao").
+INDEX_VERSION = 2
+
 # Modelo de embeddings multilíngue: entende português melhor que o all-MiniLM
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
