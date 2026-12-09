@@ -66,6 +66,15 @@ UPDATE_K = 2
 # PDFs que trazem mudanças recentes. As notas .md já contam como atualização.
 UPDATE_PDFS = {"Lei Complementar n 238-2026.pdf"}
 
+# PDFs sobre o MEI em si. Também ganham vagas reservadas, porque o IRPF tem
+# 83% dos trechos do índice e tende a ocupar toda a busca geral.
+MEI_PDFS = [
+    "MEI - 2026 - Perguntas e Respostas.pdf",
+    "MEI e SIMEI - 2025 - Perguntas e Respostas.pdf",
+    "Exclusão do Simples Nacional - 2026.pdf",
+]
+MEI_K = 2
+
 # Resposta fixa para perguntas fora do tema. O app.py reconhece o início dela
 # para não mostrar as fontes nesses casos.
 OFF_TOPIC_START = "Desculpe, essa pergunta foge do meu tema."
@@ -105,19 +114,28 @@ def get_vectorstore(embeddings=None):
 
 
 def retrieve(store, query: str):
-    """Busca os trechos da pergunta, com vagas reservadas para as atualizações.
+    """Busca os trechos da pergunta, com vagas reservadas.
 
-    Sem a reserva, os PDFs antigos podem ocupar todas as vagas e o modelo
-    nunca vê a regra nova (ex.: LC 238/2026, dois empregados).
+    Ordem: UPDATE_K vagas para as atualizações (senão os PDFs antigos escondem
+    a regra nova, ex.: LC 238/2026), MEI_K vagas para os PDFs do MEI (senão o
+    IRPF ocupa tudo) e o resto da busca geral, até TOP_K, sem repetir trechos.
     """
-    # Primeiro garante as vagas das atualizações...
-    updates = store.similarity_search(query, k=UPDATE_K, filter={"atualizacao": True})
-    # ...depois completa até TOP_K com a busca geral, sem repetir trechos
-    general = store.similarity_search(query, k=TOP_K)
+    # Transforma a pergunta em vetor uma vez só e reaproveita nas três buscas
+    vector = store.embeddings.embed_query(query)
+    groups = [
+        store.similarity_search_by_vector(vector, k=UPDATE_K, filter={"atualizacao": True}),
+        store.similarity_search_by_vector(vector, k=MEI_K, filter={"arquivo": {"$in": MEI_PDFS}}),
+        store.similarity_search_by_vector(vector, k=TOP_K),
+    ]
 
-    seen = {(d.metadata.get("arquivo"), d.page_content) for d in updates}
-    rest = [d for d in general if (d.metadata.get("arquivo"), d.page_content) not in seen]
-    return updates + rest[: TOP_K - len(updates)]
+    picked, seen = [], set()
+    for docs in groups:
+        for doc in docs:
+            key = (doc.metadata.get("arquivo"), doc.page_content)
+            if key not in seen and len(picked) < TOP_K:
+                seen.add(key)
+                picked.append(doc)
+    return picked
 
 
 def get_llm():
