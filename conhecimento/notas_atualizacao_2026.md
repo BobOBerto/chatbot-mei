@@ -14,8 +14,10 @@ Limite de receita bruta anual do MEI:
 A lei condiciona a ampliação à previsão nas leis orçamentárias. Para quem abrir o MEI no meio do ano, o limite é proporcional aos meses de atividade. Em 2027, isso dá cerca de R$ 9.166,67 por mês.
 
 A mesma lei:
-- permite que o MEI contrate até dois empregados (antes, apenas um), que recebam um salário mínimo ou o piso da categoria;
-- concede remissão (perdão) de débitos federais de responsabilidade de MEIs, constituídos até 13 de outubro de 2026, incluindo contribuições previdenciárias, multas e juros. A maior parte dessas regras vale a partir de 1º de janeiro de 2027.
+- permite que o MEI contrate até dois empregados (antes, apenas um), que recebam um salário mínimo ou o piso da categoria. Essa regra vale a partir de 1º de janeiro de 2027; até 31 de dezembro de 2026, o MEI continua limitado a um empregado;
+- concede remissão (perdão) de débitos federais de responsabilidade de MEIs, constituídos até 13 de outubro de 2026, incluindo contribuições previdenciárias, multas e juros.
+
+Quando as mudanças valem (art. 10 da LC 238/2026): a partir de 1º de janeiro de 2027, em geral, inclusive os dois empregados; a partir de 1º de janeiro de 2028, as alterações do art. 18-A, §§ 1º e 2º, da LC 123/2006 (teto de R$ 140 mil e limite proporcional para quem começa no meio do ano).
 
 Fontes: Lei Complementar nº 238/2026; Ministério do Empreendedorismo, página "Teto do MEI" (gov.br/memp/pt-br/teto-do-mei).
 
