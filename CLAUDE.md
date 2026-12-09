@@ -64,7 +64,7 @@ Regras:
 - **Orquestração:** LangChain (`langchain-community`, `langchain-text-splitters`)
 - **Vetores:** Chroma (`langchain-chroma`), persistido em `chroma_db/` (já ignorado pelo Git)
 - **LLM:** Groq (`langchain-groq`)
-- **Embeddings:** HuggingFace / sentence-transformers (`langchain-huggingface`), de preferência um modelo **multilíngue**, porque os documentos estão em português
+- **Embeddings:** FastEmbed (`FastEmbedEmbeddings`, do `langchain-community`), com o modelo multilíngue `paraphrase-multilingual-MiniLM-L12-v2`. Roda em ONNX, sem PyTorch, para caber no Community Cloud
 - **Leitura de PDF:** pypdf
 - **Config:** python-dotenv
 

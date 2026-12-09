@@ -5,8 +5,8 @@ from datetime import date
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
+from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_groq import ChatGroq
-from langchain_huggingface import HuggingFaceEmbeddings
 
 # Pasta onde estão estes arquivos .py
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -55,8 +55,12 @@ def year_from_filename(filename: str) -> str:
 
 
 def get_embeddings():
-    """Modelo que transforma textos em vetores. Na 1ª vez, baixa ~470 MB."""
-    return HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+    """Modelo que transforma textos em vetores. Na 1ª vez, baixa ~220 MB.
+
+    O FastEmbed roda o modelo em ONNX, sem o PyTorch: bem mais leve, o que
+    cabe na memória do Streamlit Community Cloud.
+    """
+    return FastEmbedEmbeddings(model_name=EMBEDDING_MODEL)
 
 
 def get_vectorstore(embeddings=None):
