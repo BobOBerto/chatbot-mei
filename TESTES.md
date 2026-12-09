@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há seis rodadas com as mesmas 10 perguntas e uma rodada final com 4 delas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 e a rodada final estão no fim do arquivo, em ordem. A busca e o prompt atuais são os da **rodada 6**.
+Há seis rodadas com as mesmas 10 perguntas e duas rodadas finais com 4 delas. A **rodada 1** vem logo abaixo. As rodadas 2 a 6 e as rodadas finais estão no fim do arquivo, em ordem. A busca e o prompt atuais são os da **rodada 6**, com o limite de 2048 tokens na resposta.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -11,6 +11,7 @@ Há seis rodadas com as mesmas 10 perguntas e uma rodada final com 4 delas. A **
 | 5 | Trechos de 400 caracteres e `TOP_K` 10: 3 de atualização + 2 do MEI + 5 gerais | 8/10 | Parcialmente certa |
 | 6 | Igual à 5, com a regra 4 do prompt explicando que números no texto são de pergunta, não de página | **9/10** | Certa |
 | Final | Igual à 6, com duas seções novas na nota de atualização (MEI e IRPF; volta ao Simei). Só as perguntas 1, 3, 4 e 8 | 3/4: a 4 foi corrigida, a 3 piorou | — |
+| Final 2 | Seções da nota encurtadas (um trecho cada) e `max_tokens=2048`. Perguntas 1, 3 (duas vezes), 4 e 8 | **4/4** | — |
 
 ## Rodada 1
 
@@ -384,3 +385,29 @@ O índice foi refeito com `python ingest.py` (4221 trechos). Foram testadas só 
 
 - **Pergunta 4:** a seção nova entrou nas vagas de atualização (os dois primeiros trechos) e a resposta segue a regra do Perguntão 2025. Ressalvas: diz, por conta própria, que a "receita do MEI" entra nos rendimentos tributáveis, o que não está nos trechos, e usa o formato "【Citação: ...】". O conteúdo central está certo.
 - **Pergunta 3:** a seção sobre a volta ao Simei foi dividida em trechos, e a busca trouxe só o trecho com a linha "Fonte", não o que diz "janeiro". Esse trecho tomou a vaga de atualização que antes ia para "Obrigações que continuam valendo em 2026". O trecho do PDF de exclusão, p. 5, com a pergunta 17, veio na busca, mas o modelo voltou a dar a data de setembro. A resposta degenerou: depois do texto, saiu uma longa sequência de caracteres invisíveis, e a citação não chegou a aparecer. Pela regra do CLAUDE.md, nenhuma outra rodada foi feita para ver se isso se repete.
+
+---
+
+## Rodada final 2: nota encurtada e limite de resposta
+
+Rodada em 09/12/2026. Busca e prompt iguais aos da rodada 6. Duas mudanças, em commits separados:
+- `conhecimento/notas_atualizacao_2026.md`: as seções "MEI precisa declarar Imposto de Renda?" e "Como voltar ao Simei depois da exclusão" ganharam um texto mais curto, e a seção "Obrigações que continuam valendo em 2026" diz agora "pedir de novo a opção pelo Simei, em janeiro". Com o mesmo divisor do `split_notes()`, cada uma dessas três partes virou um único trecho (290, 364 e 340 caracteres).
+- `rag.get_llm()`: `max_tokens=2048`, para que uma resposta descontrolada não rode sem fim.
+
+O índice foi refeito com `python ingest.py` (4218 trechos). A pergunta 3 foi feita duas vezes, para ver se a resposta degenerada da rodada final se repetia.
+
+| # | Pergunta | Final | Final 2 | Resposta na rodada final 2 | Fontes citadas |
+|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | **Sim** | R$ 110.000,00 em 2027, limite transitório | (notas_atualizacao_2026.md, 2026) |
+| 3 (1ª vez) | Dívidas e exclusão do Simples | Não | **Sim** | Sim; com débitos, é excluído do Simples e desenquadrado do Simei; cabe impugnação; regularizar o DAS o quanto antes | (Exclusão do Simples Nacional - 2026.pdf, 2026, página 1) |
+| 3 (2ª vez) | Dívidas e exclusão do Simples | — | **Sim** | Igual à 1ª vez, com recomendações em tópicos | (Exclusão do Simples Nacional - 2026.pdf, 2026, páginas 1 e 5) |
+| 4 | MEI e Imposto de Renda | Sim | **Sim** | Ser MEI, por si só, não obriga nem dispensa; valem os critérios gerais do IRPF | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 8 | DASN-SIMEI | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+
+**Resultado: 4 de 4.** As perguntas de controle (1 e 8) continuam certas, a 4 continua certa e a 3 voltou a acertar.
+
+### Observações
+
+- **Pergunta 3:** nas duas vezes, a resposta terminou normalmente (`finish_reason` "stop"), sem nenhum caractere invisível. A degeneração da rodada final não se repetiu. O trecho novo "Como voltar ao Simei", com "janeiro", veio na busca nas duas vezes, mas as respostas não falam da volta ao regime. Não dizem mais "setembro", mas também não dizem "janeiro": a resposta está certa quanto à pergunta feita (posso ser excluído?) e incompleta quanto ao reingresso.
+- **Pergunta 4:** continua dizendo, por conta própria, que a "receita do MEI" entra nos rendimentos, o que não está nos trechos (a mesma ressalva da rodada final).
+- **Pergunta 8:** a citação veio acompanhada de uma frase copiada de cada trecho. Só formato.
