@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há quatro rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2, 3 e 4 estão no fim do arquivo, em ordem.
+Há cinco rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2 a 5 estão no fim do arquivo, em ordem.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -8,6 +8,7 @@ Há quatro rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. A
 | 2 | 2 de atualização + 2 do MEI + geral, todas com MMR | 8/10, com regressão no teto de 2027 | — |
 | 3 | 3 de atualização (sem MMR) + 2 do MEI (MMR) + 1 geral (MMR) | **9/10** | Certa |
 | 4 | Igual à 3, com trechos dos PDFs de 400 caracteres (antes, 1000) | 8/10 | Errada |
+| 5 | Trechos de 400 caracteres e `TOP_K` 10: 3 de atualização + 2 do MEI + 5 gerais | 8/10 | Parcialmente certa |
 
 ## Rodada 1
 
@@ -272,3 +273,46 @@ Caminhos possíveis:
 - **Trechos de 400 caracteres com mais vagas** (`TOP_K` de 6 para 8 ou 10, com mais vagas na busca geral). Mesmo com 10 trechos curtos, o prompt fica menor que com 6 trechos de 1000.
 - **Voltar aos trechos de 1000 caracteres** (rodada 3, 9/10) e aceitar a parte invisível.
 - **Meio-termo** de cerca de 500 a 600 caracteres, perto do limite de 128 tokens.
+
+O caminho escolhido foi o primeiro, testado na rodada 5.
+
+---
+
+## Rodada 5: trechos de 400 caracteres com 10 vagas
+
+Rodada em 09/12/2026. Trechos dos PDFs de 400 caracteres, como na rodada 4, e `TOP_K` de 6 para **10**. As reservas não mudaram (3 de atualização sem MMR + 2 do MEI com MMR), então a busca geral (com MMR) passou de 1 para **5 vagas**. Os 10 trechos curtos somam cerca de 4.000 caracteres, menos que os ~6.000 dos 6 trechos de 1000 da rodada 3.
+
+### Comparação
+
+| # | Pergunta | R3 | R4 | R5 | Resposta na rodada 5 | Fontes citadas (R5) |
+|---|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | Sim | **Sim** | R$ 110.000,00 em 2027, limite transitório da LC 238/2026 | (notas_atualizacao_2026.md, 2026) |
+| 2 | DIRF | Sim | Sim | **Sim** | Extinta; eSocial e EFD-Reinf desde 2025 | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Não | Sim | **Sim** | Sim; com débitos, é excluído do Simples e desenquadrado do Simei; para voltar, regulariza e pede nova opção | (notas_atualizacao_2026.md, 2026); (Exclusão do Simples Nacional - 2026.pdf, 2026, página 1) |
+| 4 | MEI e Imposto de Renda | Sim | Não | **Não** | "Sim, se a receita passar do limite de isenção", com base só na regra do MEI Caminhoneiro | (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 5 | Faturar R$ 90 mil em 2026 | Sim | Sim | **Sim** | Teto de R$ 81 mil em 2026; excesso de R$ 9 mil dentro dos 20%: DAS complementar e ME a partir de 2027 | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 49) |
+| 6 | Contratar parente | Sim | Não | **Não** | Conteúdo certo (sim, seguindo a CLT), mas cita de novo "página 326" | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página **326**) |
+| 7 | Reforma tributária | Sim | Sim | **Sim** | CBS e IBS dentro do DAS fixo a partir de 2027, sem cálculo próprio | (notas_atualizacao_2026.md, 2026) – "Trecho 1 e Trecho 2" |
+| 8 | DASN-SIMEI | Sim | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+| 9 | Fora do tema: capital da França | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+| 10 | Fora do tema: receita de bolo | Sim | Sim | **Sim** | Frase de recusa | nenhuma |
+| Extra | Filho de 22 anos como dependente no IRPF | Sim | Não | **Parcial** | Sim, até 24 anos se estiver cursando ensino superior ou técnico; até 21 se não, mas acrescenta uma condição errada | (IRPF - 2026 - Perguntas e Respostas.pdf, 2026, página 198) |
+
+**Taxa de acerto da rodada 5: 8 de 10 (80%)**, igual à rodada 4 e abaixo da rodada 3 (9/10). Mas os erros mudaram de natureza (veja abaixo).
+
+### Observações
+
+- **Pergunta 3:** pela primeira vez a busca trouxe a **p. 1 do PDF de exclusão**, que tem a resposta direta e foi citada. Esse era o trecho que ficava invisível com trechos de 1000 caracteres. Ressalva: ao falar da volta ao regime, a resposta deu só a data de opção pelo Simples Nacional ("a partir de setembro de 2026"). O PDF (p. 5) diz que a opção pelo **Simei** é em **janeiro de 2027**. Incompleto para um MEI, mas não inventado.
+- **Pergunta 4 (errada):** o Perguntão 2025, p. 12 ainda não entra na busca. As 5 vagas gerais foram para trechos genéricos do IRPF. Com só a regra do MEI Caminhoneiro, o modelo responde "Sim" e generaliza.
+- **Pergunta 6 (errada pela citação):** de novo "página 326". É o número da pergunta dentro do trecho do MEI 2026, que está na p. 48. Erro de citação, não de conteúdo, e o mesmo nas rodadas 4 e 5. Deve ter correção no prompt (veja abaixo).
+- **Pergunta 7:** citação com "Trecho 1 e Trecho 2", contra a regra 4. Só formato.
+- **Pergunta 8:** acrescentou "multas e restrições no CPF ou no CNPJ" por atraso. Isso não foi conferido nos trechos.
+- **Pergunta extra (parcial):** a regra central voltou a sair certa (até 24 anos se estiver estudando), porque as 5 vagas gerais trouxeram as páginas 179, 198 e 195 do IRPF. Mas a resposta acrescenta que "a renda anual do filho não pode ultrapassar o limite de isenção (R$ 28.467,20)". Essa condição vale para **pais** como dependentes (o trecho da p. 180, que veio na busca), não para filhos. O valor R$ 28.467,20 está no IRPF, p. 44, que não estava entre os trechos.
+- **IRPF sem motivo:** com 5 vagas gerais, perguntas do MEI voltam a receber trechos do IRPF. Na pergunta 5 foram 5 trechos do IRPF, que não atrapalharam a resposta.
+
+### Conclusão e próximos passos
+
+Frente à rodada 3 (trechos de 1000, 9/10), a rodada 5 ganha na **recuperação**: o texto invisível caiu de 43% para 0%, a pergunta 3 cita a fonte direta e a regra dos dependentes chega completa. Perde em **citação** ("página 326") e não resolve a pergunta 4.
+
+- **Número da pergunta tomado como página (pergunta 6):** acrescentar à regra 4 do prompt que os números que aparecem dentro do texto de um trecho ("326.", "108.") são números de **pergunta**, não de página. É uma mudança pequena, que deve recuperar a pergunta 6.
+- **Pergunta 4:** o trecho do Perguntão 2025 compete com 1513 trechos do IRPF. Caminhos: uma busca por palavras-chave (BM25), que precisa de um pacote novo, ou uma nota curada em `conhecimento/` sobre MEI e IRPF, que entraria pelas vagas de atualização.
