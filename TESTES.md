@@ -1,12 +1,13 @@
 # Bateria de testes do Chatbot MEI
 
-Há três rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. A **rodada 2** (vagas para os PDFs do MEI + MMR) e a **rodada 3** (3 vagas de atualização, sem MMR nelas) estão no fim do arquivo.
+Há quatro rodadas com as mesmas 10 perguntas. A **rodada 1** vem logo abaixo. As rodadas 2, 3 e 4 estão no fim do arquivo, em ordem.
 
-| Rodada | Configuração da busca | Acerto |
-|---|---|---|
-| 1 | 2 vagas de atualização + busca geral | 7/10 |
-| 2 | 2 de atualização + 2 do MEI + geral, todas com MMR | 8/10, com regressão no teto de 2027 |
-| 3 | 3 de atualização (sem MMR) + 2 do MEI (MMR) + 1 geral (MMR) | **9/10** |
+| Rodada | Configuração | Acerto | Pergunta extra de IRPF |
+|---|---|---|---|
+| 1 | 2 vagas de atualização + busca geral | 7/10 | — |
+| 2 | 2 de atualização + 2 do MEI + geral, todas com MMR | 8/10, com regressão no teto de 2027 | — |
+| 3 | 3 de atualização (sem MMR) + 2 do MEI (MMR) + 1 geral (MMR) | **9/10** | Certa |
+| 4 | Igual à 3, com trechos dos PDFs de 400 caracteres (antes, 1000) | 8/10 | Errada |
 
 ## Rodada 1
 
@@ -220,3 +221,54 @@ Com 3 + 2 vagas reservadas, sobra **1 vaga** na busca geral. Para medir o efeito
 
 - **Causa de fundo ainda aberta:** os trechos dos PDFs (1000 caracteres) passam dos 128 tokens que o modelo de embeddings lê. Diminuir os trechos para cerca de 400 caracteres e reindexar deve trazer, por exemplo, a p. 1 do PDF de exclusão (pergunta 3).
 - **Vagas por tipo de pergunta:** reservar vagas do MEI só quando a pergunta não for claramente de IRPF devolveria espaço às perguntas de IRPF. Também é possível aumentar o `TOP_K` de 6 para 7 ou 8, mas isso deixa o prompt maior e esbarra mais no limite por minuto da Groq.
+
+---
+
+## Rodada 4 (experimento): trechos de 400 caracteres
+
+Rodada em 09/12/2026. A busca é igual à da rodada 3; só mudou o tamanho dos trechos dos PDFs no `ingest.py`: de 1000 caracteres (sobreposição de 200) para 400 (sobreposição de 80). As notas não mudaram. A mudança no `ingest.py` **ainda não foi commitada**, à espera desta avaliação.
+
+### Efeito no índice
+
+| | Trechos de 1000 caracteres | Trechos de 400 caracteres |
+|---|---|---|
+| Trechos dos PDFs | 1809 | 4197 |
+| Média de tokens por trecho (PDFs) | 216 | 87 |
+| Trechos acima de 128 tokens | 1627 (90%) | 16 (0,4%) |
+| Texto dos PDFs invisível para a busca | 43% | 0% |
+| Tempo do `ingest.py` neste computador | não medido | ~3 min (189 s) |
+
+### Comparação
+
+| # | Pergunta | R3 | R4 | Resposta na rodada 4 | Fontes citadas (R4) |
+|---|---|---|---|---|---|
+| 1 | Teto do MEI em 2027 | Sim | **Sim** | R$ 110.000,00 em 2027 | (notas_atualizacao_2026.md, 2026) |
+| 2 | DIRF | Sim | **Sim** | Extinta; eSocial e EFD-Reinf; última entrega em 28/02/2025 | (notas_atualizacao_2026.md, 2026) |
+| 3 | Dívidas e exclusão do Simples | Não | **Sim** | Sim; com débitos, é excluído do Simples e desenquadrado do Simei; para voltar, regulariza e pede a opção de novo | (notas_atualizacao_2026.md, 2026) |
+| 4 | MEI e Imposto de Renda | Sim | **Não** | "Sim, só quando os rendimentos passarem do limite de isenção", generalizando a regra do MEI Caminhoneiro | (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 25) |
+| 5 | Faturar R$ 90 mil em 2026 | Sim | **Sim** | Excesso de 11%, dentro dos 20%: DAS complementar sobre R$ 9 mil e ME a partir de 2027 | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 49) |
+| 6 | Contratar parente | Sim | **Não** | Conteúdo certo (sim, seguindo a CLT, até um empregado), mas com página inventada | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página **326**) |
+| 7 | Reforma tributária | Sim | **Sim** | CBS e IBS dentro do DAS fixo a partir de 2027 | (notas_atualizacao_2026.md, 2026) – "Trecho 1" e "Trecho 2" |
+| 8 | DASN-SIMEI | Sim | **Sim** | Até 31 de maio do ano seguinte, mesmo sem faturamento | (notas_atualizacao_2026.md, 2026); (MEI - 2026 - Perguntas e Respostas.pdf, 2026, página 33) |
+| 9 | Fora do tema: capital da França | Sim | **Sim** | Frase de recusa | nenhuma |
+| 10 | Fora do tema: receita de bolo | Sim | **Sim** | Frase de recusa | nenhuma |
+| Extra | Filho de 22 anos como dependente no IRPF | Sim | **Não** | "Não, só até 21 anos ou com deficiência" | (IRPF - 2026 - Perguntas e Respostas.pdf, 2026, página 179) |
+
+**Taxa de acerto da rodada 4: 8 de 10 (80%)**, contra 9 de 10 na rodada 3. A pergunta extra de IRPF também passou a errar.
+
+### Observações
+
+- **Pergunta 3 (melhorou):** a justificativa agora vem da nota ("MEI com débitos pode ser excluído do Simples Nacional"), sem a ligação inventada com a remissão da LC 238. A p. 1 do PDF de exclusão ainda não entrou na busca.
+- **Pergunta 4 (piorou):** o Perguntão 2025, p. 12 ("ser MEI não é suficiente para obrigar ou desobrigar") não entrou. Veio só a regra do MEI Caminhoneiro (MEI 2026, p. 25), e o modelo a estendeu "para os demais tipos de MEI" por conta própria. Também deu a renda como único critério, o que é incompleto (há outros, como os bens). Contada como errada por falha de fidelidade, o mesmo critério da pergunta 3 na rodada 3.
+- **Pergunta 5:** a frase entre aspas do MEI 2026, p. 49 ("Quando o faturamento ultrapassa R$ 81.000 por ano, o MEI deve migrar para Microempresa") existe no PDF. A citação está correta.
+- **Pergunta 6 (citação inventada):** "página 326" não existe, porque o MEI 2026 tem 52 páginas. O número 326 é o da **pergunta** dentro do trecho ("326. O MEI pode contratar funcionários?"), que está na p. 48. Com trechos curtos, os números das perguntas ficam em destaque e o modelo os confunde com páginas. Contada como errada porque citar a fonte certa é requisito do bot.
+- **Pergunta extra de IRPF (piorou):** a regra completa está no IRPF, p. 175: filho até 21 anos, ou até 24 se estiver cursando ensino superior ou escola técnica. Com trechos menores, a regra dos 21 anos e a exceção dos 24 ficaram em trechos diferentes, e só o primeiro chegou ao modelo (p. 179). Com uma vaga geral só, o trecho que completa a regra não teve lugar.
+
+### Conclusão
+
+Diminuir os trechos resolveu o problema medido (0% de texto invisível), mas sozinho **piorou** o resultado. Cada trecho leva menos contexto, e as 6 vagas, já disputadas pelas reservas, passaram a carregar bem menos texto: cerca de 2.400 caracteres no total, contra cerca de 6.000 antes. Regras divididas em partes, como a dos dependentes, ficam incompletas.
+
+Caminhos possíveis:
+- **Trechos de 400 caracteres com mais vagas** (`TOP_K` de 6 para 8 ou 10, com mais vagas na busca geral). Mesmo com 10 trechos curtos, o prompt fica menor que com 6 trechos de 1000.
+- **Voltar aos trechos de 1000 caracteres** (rodada 3, 9/10) e aceitar a parte invisível.
+- **Meio-termo** de cerca de 500 a 600 caracteres, perto do limite de 128 tokens.
