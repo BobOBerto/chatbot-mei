@@ -19,17 +19,20 @@ Lucas, estudante de Ciência da Computação, **aprendendo a usar o Claude Code 
 
 Os PDFs ficam **fora do repositório**, na pasta irmã `../MEI-Receita Federal/`:
 
-- `MEI - 2026 - Perguntas e Responsáveis.pdf`
-- `MEI e SIMEI - 2025 - Perguntas e Responsáveis.pdf`
-- `DIRF - 2025 - Perguntas e Respostas.pdf`
-- `DIRF - 2024 - Perguntas e Respostas.pdf` (atenção: o conteúdo é o P&R do **IRPF 2024**, e não DIRF)
+- `MEI e SIMEI - 2025 - Perguntas e Respostas.pdf`
+- `MEI - 2026 - Perguntas e Respostas.pdf`
+- `Lei Complementar n 238-2026.pdf`
+- `Exclusão do Simples Nacional - 2026.pdf`
+- `FAQ - Sebrae - Reforma Tributária - 2026.pdf`
+- `IRPF - 2026 - Perguntas e Respostas.pdf`
+- `historico/DIRF - 2025 - Perguntas e Respostas.pdf`: guardado só como histórico. **Não é indexado**, porque o `ingest.py` lê apenas os PDFs da pasta principal, e não os das subpastas.
 
 Além dos PDFs, `conhecimento/*.md` (dentro do repositório) traz notas de atualização curadas, que também são indexadas.
 
 ### Estrutura do código
 
 - `rag.py`: configuração (caminhos, modelos), embeddings, banco vetorial, LLM e prompt
-- `ingest.py`: lê os PDFs e as notas, divide em trechos e salva o Chroma em `chroma_db/`. Rodar de novo sempre que os documentos mudarem.
+- `ingest.py`: lê os PDFs e as notas, divide em trechos e salva o Chroma na pasta de `CHROMA_DIR` (do `.env`). Rodar de novo sempre que os documentos mudarem, **com o app parado**. O caminho do banco não pode ter acentos, porque o Chroma não consegue reabrir o índice; por isso ele fica fora do projeto (ex.: `C:/chroma/chatbot-mei`).
 - `app.py`: interface Streamlit (chat, streaming, fontes, perguntas sugeridas)
 - Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` (multilíngue). LLM: `openai/gpt-oss-120b` na Groq.
 
@@ -39,14 +42,16 @@ Regras:
 - Guarde em cada trecho indexado: nome do arquivo, ano e número da página.
 - Quando documentos de anos diferentes discordarem, **prevalece o mais recente**, e a resposta deve dizer o ano da fonte.
 
-### Situação dos documentos (verificada em 08/12/2026)
+### Situação dos documentos (verificada em 09/12/2026)
 
 - **MEI e SIMEI 2025:** é o "Perguntão" oficial do Comitê Gestor do Simples Nacional, atualizado em 29/04/2025. Continua sendo a versão publicada, mas é **anterior à LC 238/2026**.
 - **MEI 2026:** não é um PDF oficial. É uma compilação adaptada das Perguntas Frequentes do Portal do Empreendedor (gov.br), datada de 12/02/2026. Também é anterior à LC 238/2026.
-- **DIRF 2024 e 2025:** a DIRF foi **extinta**. A última entrega foi em fevereiro de 2025 (ano-calendário 2024). A partir do ano-calendário 2025, as informações vão pelo **eSocial e pela EFD-Reinf**. O bot deve deixar isso claro sempre que alguém perguntar sobre DIRF, e tratar esses PDFs como conteúdo histórico.
-- **Mudanças que nenhum PDF da base cobre ainda:**
-  - **LC 238/2026** (publicada em 21/10/2026): teto do MEI de R$ 81 mil até 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028 (condicionado à previsão orçamentária); até dois empregados; remissão de dívidas federais do MEI.
-  - **Reforma tributária (LC 214/2025):** IBS/CBS na estrutura do MEI a partir de 2027 e criação do nanoempreendedor.
+- **LC 238/2026** (texto da lei, publicada em 21/10/2026): teto do MEI de R$ 81 mil até 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028 (condicionado à previsão orçamentária); até dois empregados; remissão de dívidas federais do MEI. **Prevalece sobre os dois documentos do MEI** nesses pontos.
+- **Exclusão do Simples Nacional 2026:** P&R da Receita Federal para o contribuinte com débitos (inclui MEI).
+- **FAQ Sebrae, Reforma Tributária:** linguagem acessível sobre IBS/CBS para pequenos negócios. A LC 214/2025 em si (IBS/CBS no MEI a partir de 2027, nanoempreendedor) não está na base; está resumida nas notas de atualização.
+- **IRPF 2026:** P&R da Receita, versão 1, exercício 2026 / ano-calendário 2025. Substituiu o antigo arquivo "DIRF - 2024", que na verdade era o P&R do IRPF 2024.
+- **DIRF:** foi **extinta**. A última entrega foi em fevereiro de 2025 (ano-calendário 2024). A partir do ano-calendário 2025, as informações vão pelo **eSocial e pela EFD-Reinf**. O PDF da DIRF 2025 ficou só em `historico/`. O bot explica a extinção com base nas notas de atualização.
+- **Página "Teto do MEI"** (gov.br/memp): não está na pasta; foi resumida com palavras próprias em `conhecimento/notas_atualizacao_2026.md`.
 - As fontes complementares (legislação, páginas do gov.br) estão listadas em `FONTES.md`.
 
 ## Projeto de referência
