@@ -117,12 +117,15 @@ if question:
             # A resposta aparece aos poucos (streaming)
             answer = st.write_stream(chunk.content for chunk in llm.stream(prompt))
 
-            # Lista de fontes, sem repetição
-            sources = list(dict.fromkeys(
-                f"{d.metadata.get('arquivo')} — {d.metadata.get('ano')}, "
-                f"p. {d.metadata.get('pagina')}"
-                for d in docs
-            ))
+            # Lista de fontes, sem repetição. Pergunta fora do tema: sem fontes.
+            if answer.strip().startswith(rag.OFF_TOPIC_START):
+                sources = []
+            else:
+                sources = list(dict.fromkeys(
+                    f"{d.metadata.get('arquivo')} — {d.metadata.get('ano')}, "
+                    f"p. {d.metadata.get('pagina')}"
+                    for d in docs
+                ))
             show_sources(sources)
 
             st.session_state.messages.append(

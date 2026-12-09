@@ -66,6 +66,14 @@ UPDATE_K = 2
 # PDFs que trazem mudanças recentes. As notas .md já contam como atualização.
 UPDATE_PDFS = {"Lei Complementar n 238-2026.pdf"}
 
+# Resposta fixa para perguntas fora do tema. O app.py reconhece o início dela
+# para não mostrar as fontes nesses casos.
+OFF_TOPIC_START = "Desculpe, essa pergunta foge do meu tema."
+OFF_TOPIC_REPLY = (
+    f"{OFF_TOPIC_START} Posso ajudar com dúvidas sobre MEI, Simples Nacional "
+    "e obrigações com a Receita Federal."
+)
+
 
 def year_from_filename(filename: str) -> str:
     """Extrai o ano do nome do arquivo (ex.: 'MEI - 2026 - ...pdf' -> '2026')."""
@@ -136,6 +144,12 @@ def build_prompt(question: str, context: str, history: str = "") -> str:
 Individual) e obrigações com a Receita Federal. Hoje é {today}.
 
 Regras:
+0. Primeiro, veja se a pergunta é sobre MEI, Simples Nacional, Receita Federal,
+   impostos ou obrigações de pequenos negócios (pode ser uma continuação da
+   conversa). Se NÃO for (ex.: geografia, receitas culinárias, esportes), não
+   tente responder, não use os trechos e não cite fontes. Responda apenas,
+   exatamente, com esta frase:
+   "{OFF_TOPIC_REPLY}"
 1. Responda em português do Brasil, em linguagem simples, para um empreendedor leigo.
 2. Use APENAS as informações dos trechos abaixo. Se a resposta não estiver neles,
    diga que não encontrou essa informação na base e sugira o Portal do Empreendedor
