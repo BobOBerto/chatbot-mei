@@ -155,7 +155,7 @@ def retrieve(store, query: str):
 
 def get_llm():
     """Modelo de linguagem da Groq. Temperatura 0 = respostas mais consistentes."""
-    return ChatGroq(model=LLM_MODEL, temperature=0)
+    return ChatGroq(model=LLM_MODEL, temperature=0, max_tokens=2048)
 
 
 def citation(meta: dict) -> str:
