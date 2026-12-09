@@ -4,20 +4,25 @@ Estas notas cobrem mudanças que os PDFs da base ainda não trazem. Foram verifi
 
 ## Novo teto de faturamento do MEI (Lei Complementar nº 238/2026)
 
-A Lei Complementar nº 238, de 21 de outubro de 2026, altera a Lei Complementar nº 123/2006 (Lei do Simples Nacional). Ela foi publicada em edição extra do Diário Oficial da União em 21/10/2026.
+A Lei Complementar nº 238, de 21 de outubro de 2026, altera a Lei Complementar nº 123/2006 (Lei do Simples Nacional). Foi publicada em edição extra do Diário Oficial da União em 21/10/2026.
 
-Limite de receita bruta anual do MEI:
-- até o ano-calendário de 2026: R$ 81.000,00;
-- ano-calendário de 2027: R$ 110.000,00 (limite transitório);
+### Teto ano a ano
+
+Teto de faturamento (receita bruta anual) do MEI, ano a ano:
+- até 2026: R$ 81.000,00;
+- em 2027: R$ 110.000,00 (limite transitório);
 - a partir de 2028: R$ 140.000,00.
+Em 2027 o teto é R$ 110 mil, e não R$ 140 mil.
 
-A lei condiciona a ampliação à previsão nas leis orçamentárias. Para quem abrir o MEI no meio do ano, o limite é proporcional aos meses de atividade. Em 2027, isso dá cerca de R$ 9.166,67 por mês.
+### Outras regras da LC 238/2026
+
+Para quem abre o MEI no meio do ano, o limite é proporcional aos meses de atividade: R$ 6.750 por mês até 2026 e cerca de R$ 9.166,67 por mês em 2027. A lei condiciona a ampliação do teto à previsão nas leis orçamentárias.
 
 A mesma lei:
 - permite que o MEI contrate até dois empregados (antes, apenas um), que recebam um salário mínimo ou o piso da categoria. Essa regra vale a partir de 1º de janeiro de 2027; até 31 de dezembro de 2026, o MEI continua limitado a um empregado;
 - concede remissão (perdão) de débitos federais de responsabilidade de MEIs, constituídos até 13 de outubro de 2026, incluindo contribuições previdenciárias, multas e juros.
 
-Quando as mudanças valem (art. 10 da LC 238/2026): a partir de 1º de janeiro de 2027, em geral, inclusive os dois empregados; a partir de 1º de janeiro de 2028, as alterações do art. 18-A, §§ 1º e 2º, da LC 123/2006 (teto de R$ 140 mil e limite proporcional para quem começa no meio do ano).
+Quando as mudanças valem (art. 10 da LC 238/2026): a partir de 1º de janeiro de 2027, o teto de R$ 110 mil e os dois empregados; a partir de 1º de janeiro de 2028, o teto de R$ 140 mil (art. 18-A, §§ 1º e 2º, da LC 123/2006).
 
 Fontes: Lei Complementar nº 238/2026; Ministério do Empreendedorismo, página "Teto do MEI" (gov.br/memp/pt-br/teto-do-mei).
 
