@@ -103,7 +103,10 @@ def split_notes(notes):
                 # Corte no meio de uma frase deixa ". " no início do trecho
                 piece = piece.lstrip(". ")
                 text = f"{title}\n{piece}" if title else piece
-                chunks.append(Document(page_content=text, metadata=dict(note.metadata)))
+                # Título da seção mais específica: o rag.py o traduz na fonte oficial
+                section_name = section.metadata.get("h3") or section.metadata.get("h2") or ""
+                metadata = dict(note.metadata, secao=section_name)
+                chunks.append(Document(page_content=text, metadata=metadata))
     return chunks
 
 

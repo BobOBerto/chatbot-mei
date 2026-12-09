@@ -121,9 +121,8 @@ if question:
             if answer.strip().startswith(rag.OFF_TOPIC_START):
                 sources = []
             else:
-                sources = list(dict.fromkeys(
-                    rag.citation(d.metadata).strip("()") for d in docs
-                ))
+                # Mesmos nomes legíveis do prompt (rag.citation), sem repetição
+                sources = list(dict.fromkeys(rag.citation(d.metadata) for d in docs))
             show_sources(sources)
 
             st.session_state.messages.append(

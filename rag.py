@@ -172,24 +172,71 @@ def get_llm():
     return ChatGroq(model=LLM_MODEL, temperature=0, max_tokens=2048)
 
 
-def citation(meta: dict) -> str:
-    """Citação de um trecho, só com o que está nos metadados.
+# Nomes legíveis dos PDFs, para as fontes mostradas ao usuário
+PDF_NAMES = {
+    "MEI - 2026 - Perguntas e Respostas.pdf":
+        "Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026)",
+    "MEI e SIMEI - 2025 - Perguntas e Respostas.pdf":
+        "Perguntas e Respostas MEI e Simei (Comitê Gestor do Simples Nacional, 2025)",
+    "IRPF - 2026 - Perguntas e Respostas.pdf":
+        "Perguntas e Respostas IRPF 2026 (Receita Federal)",
+    "Exclusão do Simples Nacional - 2026.pdf":
+        "Exclusão do Simples Nacional 2026 (Receita Federal)",
+    "FAQ - Sebrae - Reforma Tributária - 2026.pdf":
+        "Reforma Tributária: perguntas frequentes (Sebrae, 2026)",
+    "Lei Complementar n 238-2026.pdf": "Lei Complementar nº 238/2026",
+}
 
-    PDFs: (arquivo, ano, página N). Notas de atualização não têm página:
-    (arquivo, ano).
+# Notas de atualização: o nome do .md nunca aparece para o usuário. Cada seção
+# da nota (título salvo pelo ingest.py em "secao") aponta para a fonte oficial
+# de onde o texto foi tirado.
+SECTION_SOURCES = {
+    "Novo teto de faturamento do MEI (Lei Complementar nº 238/2026)": "Lei Complementar nº 238/2026",
+    "Teto ano a ano": "Lei Complementar nº 238/2026",
+    "Outras regras da LC 238/2026": "Lei Complementar nº 238/2026",
+    "Dúvidas comuns sobre o teto": "Ministério do Empreendedorismo, página Teto do MEI",
+    "DIRF foi extinta": "Receita Federal, IN RFB nº 2.181/2024",
+    "Reforma tributária e o MEI (Lei Complementar nº 214/2025)": "Lei Complementar nº 214/2025 e Sebrae",
+    "Obrigações que continuam valendo em 2026": "Receita Federal e Portal do Simples Nacional",
+    "MEI precisa declarar Imposto de Renda?": "Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 12",
+    "Como voltar ao Simei depois da exclusão": "Exclusão do Simples Nacional 2026 (Receita Federal), p. 5",
+}
+# Seção sem fonte cadastrada (ex.: a introdução da nota)
+NOTE_FALLBACK = "Notas de atualização (dezembro de 2026)"
+
+
+def is_update_note(meta: dict) -> bool:
+    """True se o trecho veio das notas de atualização (.md), e não de um PDF."""
+    return str(meta.get("arquivo", "")).endswith(".md")
+
+
+def citation(meta: dict) -> str:
+    """Fonte legível de um trecho, só com o que está nos metadados.
+
+    PDFs: nome amigável e "p. N". Notas: a fonte oficial da seção, sem
+    o nome do arquivo .md.
     """
+    if is_update_note(meta):
+        return SECTION_SOURCES.get(meta.get("secao", ""), NOTE_FALLBACK)
+    name = meta.get("arquivo", "")
+    text = PDF_NAMES.get(name, os.path.splitext(name)[0])
     page = meta.get("pagina")
-    parts = [str(meta.get("arquivo")), str(meta.get("ano"))]
     if page not in (None, "", "-"):
-        parts.append(f"página {page}")
-    return "(" + ", ".join(parts) + ")"
+        text += f", p. {page}"
+    return text
 
 
 def format_context(docs) -> str:
-    """Junta os trechos recuperados, cada um com a citação pronta para copiar."""
+    """Junta os trechos recuperados, cada um com a fonte pronta para copiar."""
     parts = []
     for i, doc in enumerate(docs, start=1):
-        parts.append(f"Trecho {i}\nCitação: {citation(doc.metadata)}\n{doc.page_content}")
+        if is_update_note(doc.metadata):
+            kind = "nota de atualização (dezembro de 2026)"
+        else:
+            kind = f"documento de {doc.metadata.get('ano')}"
+        parts.append(
+            f"Trecho {i} ({kind})\nFonte: {citation(doc.metadata)}\n{doc.page_content}"
+        )
     return "\n\n".join(parts)
 
 
@@ -222,14 +269,16 @@ Regras:
    em nenhum deles, diga que não encontrou essa informação na base e sugira o
    Portal do Empreendedor (gov.br/mei) ou a Receita Federal.
 3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
-   e as "Notas de atualização" prevalecem sobre os PDFs. Diga de que ano é a informação.
-4. Cite as fontes no fim da resposta copiando EXATAMENTE a linha "Citação" dos
-   trechos que você usou. Nunca invente, deduza ou altere um número de página:
-   se a citação não tem página, cite sem página. A página vem SOMENTE da linha
-   "Citação". Números no meio do texto de um trecho (ex.: "326. O MEI pode
-   contratar...", "108.") são números de PERGUNTA do documento, não de página.
-   Nunca cite pelo número do trecho (ex.: "Trecho 3" ou "fonte 6") e não
-   acrescente nada depois da citação.
+   e as notas de atualização prevalecem sobre os documentos. Diga de que ano é a informação.
+4. No fim da resposta, escreva o título "Fontes:" e, abaixo dele, cada fonte que
+   você usou UMA ÚNICA VEZ, uma por linha, começando com "- ". Copie EXATAMENTE a
+   linha "Fonte" do trecho, ou a fonte indicada no fato essencial. Se várias
+   informações vêm da mesma fonte, ela aparece uma vez só. Não use o rótulo
+   "Citação:" e não cite fontes no meio do texto. Nunca invente, deduza ou altere
+   um número de página: a página ("p. N") vem SOMENTE da linha "Fonte". Números no
+   meio do texto de um trecho (ex.: "326. O MEI pode contratar...", "108.") são
+   números de PERGUNTA do documento, não de página. Nunca cite pelo número do
+   trecho (ex.: "Trecho 3" ou "fonte 6") e não acrescente nada depois das fontes.
 5. Você não é contador nem advogado. Em casos específicos ou de risco, recomende
    procurar um contador ou a Receita Federal.
 
