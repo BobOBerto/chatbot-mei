@@ -17,6 +17,7 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | Fatos essenciais e fontes legíveis | Fatos essenciais em todo prompt; fontes com nomes legíveis, sem o nome do .md; assinatura pelo conteúdo e `INDEX_VERSION`. 7 perguntas | **7/7** | — |
 | Boleto do DAS e modelo reserva | Seção "Como emitir o boleto do DAS" na nota; sem "Fontes:" quando não há fonte; modelo reserva `openai/gpt-oss-20b` no limite de uso. 2 perguntas | **2/2** (uma respondida pelo reserva) | — |
 | Teste real (usuária) | Raciocínio "low" e 4096 tokens; aviso de resposta vazia; caixa de fontes só com "Fontes:"; cumprimentos; formato das fontes; glossário nos fatos essenciais. 6 perguntas de uma usuária | **6/6** no conteúdo; uma sem a lista de fontes | — |
+| Siglas em minúsculo | `normalize_query()` na busca ("mei" → "MEI", "das" → "DAS" só quando é a sigla). Só a busca, sem a Groq. 3 pares + 2 casos de controle | Trechos em comum com a grafia certa: 2→5, 5→5 e 1→6 de 10; p. 48 do MEI 2026 (o que é o DAS) passou a vir | — |
 
 ## Rodada 1
 
@@ -559,3 +560,167 @@ O índice não precisou ser refeito, porque os fatos essenciais não são indexa
 - **Pergunta 5:** a resposta é cordial e não usa a frase de fora do tema, mas começa com "Oi!", que soa como cumprimento, e não como resposta a um agradecimento.
 - **Formato das fontes:** nas perguntas 1, 3 e 4, as linhas saíram no formato pedido, sem "Fonte:" no início.
 - **Glossário:** as respostas 2, 3 e 4 vieram dos fatos essenciais. Para "o que é um das", a busca não trouxe a p. 48 do MEI 2026, que tem a definição.
+
+---
+
+## Siglas em minúsculo
+
+Teste em 09/12/2026, só da busca, sem chamar a Groq. Mudança autorizada pelo Lucas como exceção ao congelamento: `rag.normalize_query()`, usada só dentro do `retrieve()`, antes do `embed_query`. O prompt continua recebendo a pergunta original. Regras, com limites de palavra e sem diferenciar maiúsculas de minúsculas:
+- mei, dasn, simei, pgmei, ccmei, cnpj, cpf, inss, fgts, irpf, icms e iss viram sempre maiúsculas ("Simei" e "PGMEI" na grafia usual);
+- "das" só vira "DAS" depois de um, o, do, no, ao, pagar, pago, paguei, emitir, gerar, boleto, guia, atrasar, atrasado, atraso ou valor, ou quando é a última palavra da frase (ignorando a pontuação);
+- "me" nunca muda.
+
+### Normalização
+
+| Entrada | Depois da normalização |
+|---|---|
+| o que é um das | o que é um DAS |
+| como pago o das atrasado | como pago o DAS atrasado |
+| o mei pode ter funcionario | o MEI pode ter funcionario |
+| data das declarações | data das declarações (não muda: "das" é contração) |
+| me ajuda com o mei | me ajuda com o MEI ("me" não muda) |
+| Qual o prazo da dasn-simei? | Qual o prazo da DASN-Simei? |
+| emitir das | emitir DAS |
+| quero pagar das. | quero pagar DAS. |
+| mesmo meio mei | mesmo meio MEI ("mesmo" e "meio" não mudam) |
+| O que é um DAS? / Como pago o DAS atrasado? / O MEI pode ter funcionário? | sem mudança |
+
+### Resultado
+
+| Par | Em comum com a grafia certa, antes | Depois |
+|---|---|---|
+| "o que é um das" × "O que é um DAS?" | 2/10 | **5/10** |
+| "como pago o das atrasado" × "Como pago o DAS atrasado?" | 5/10 | 5/10 |
+| "o mei pode ter funcionario" × "O MEI pode ter funcionário?" | 1/10 | **6/10** |
+
+- **"o que é um das":** a p. 48 do MEI 2026, com a pergunta 320 ("O que é o DAS – Documento de Arrecadação do Simples Nacional?"), **passou a aparecer** (4º trecho). Antes, a busca trazia o glossário de siglas (p. 10), a LC 238/2026 e 4 trechos do IRPF.
+- **"como pago o das atrasado":** o número de trechos em comum não mudou, mas a troca foi para melhor. Entraram a seção "Como emitir o boleto do DAS" (MEI e SIMEI 2025, p. 11), o recálculo do DAS (MEI 2026, p. 22) e o valor do DAS (p. 48). Saíram a LC 238/2026, p. 2, e dois trechos do IRPF.
+- **"o mei pode ter funcionario":** antes, só 1 dos 10 trechos coincidia com a busca na grafia certa. Três trechos falavam de empregados só de passagem (contratar parentes, "terceiro empregado", eSocial e RAIS), e nenhum trazia a regra de quantos empregados o MEI pode ter. Depois, vêm a seção "Outras regras da LC 238/2026" (até dois empregados a partir de 2027), o limite de um empregado com 1 salário mínimo ou o piso (MEI 2026, p. 36), o desligamento do empregado e a contratação sem contador (p. 26) e o FGTS e a GFIP (p. 26).
+
+### Trechos recuperados em cada busca
+
+#### "o que é um das" × "O que é um DAS?"
+
+
+Antes (minúscula, sem normalizar):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Lei Complementar nº 238/2026, p. 1 | que seja optante pelo Simples Nacional e que não esteja
+3. Lei Complementar nº 238/2026, p. 2 | Complementar nº 123, de 14 de dezembro de 2006 (Lei do
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 10 | Glossário das siglas e abreviações  Glossário das sigl
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 51 | 360. O que é eSocial MEI? O eSocial MEI é um sistema si
+6. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 53 | na declaração de um deles, desde que tribute a totalida
+7. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 215 | separado, todos os bens ou direitos comuns devem ser re
+8. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 315 | Retorno ao sumário  ALIENAÇÃO DE BENS COMUNS - ISENÇÃO
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 20 | Passe de atleta 678  Bem de pequeno valor 679  Instrume
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 37 | 214. Quem é responsável pela centralização de pagamento
+
+Depois (minúscula, normalizada):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 | empresarial podem ser consideradas. Gastos pessoais não
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 38 | A Forma de Atuação refere-se ao modelo ou regime em que
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 51 | 360. O que é eSocial MEI? O eSocial MEI é um sistema si
+7. Exclusão do Simples Nacional 2026 (Receita Federal), p. 6 | Nacional e MEI”.    20. Qual o cuidado que os profissio
+8. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 53 | na declaração de um deles, desde que tribute a totalida
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 125 | Para informações sobre laudo, consulte a pergunta 237
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 40 | O CRED+ é um programa de crédito que oferece linhas de
+
+Grafia certa:
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 33 | 🔹 DASN-SIMEI – Declaração 180. O que é a DASN-SIMEI? A
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 41 | adicionais. 🔹 eSocial MEI 247. O que é o eSocial? O eSo
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 | empresarial podem ser consideradas. Gastos pessoais não
+7. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 51 | 360. O que é eSocial MEI? O eSocial MEI é um sistema si
+8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 38 | A Forma de Atuação refere-se ao modelo ou regime em que
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 125 | Para informações sobre laudo, consulte a pergunta 237
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 15 | 🔹 Dispensa de Alvarás e Licenças de Funcionamento 28. O
+
+#### "como pago o das atrasado" × "Como pago o DAS atrasado?"
+
+
+Antes (minúscula, sem normalizar):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Lei Complementar nº 238/2026, p. 2 | Complementar nº 123, de 14 de dezembro de 2006 (Lei do
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 22 | O pagamento é realizado por meio do Documento de Arreca
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 5 |  Qual é o prazo para pagamento da primeira parcela e d
+6. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 44 | para a apresentação da declaração até o mês anterior ao
+7. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 141 | renda. O código para pagamento do imposto é 0190. O car
+8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 41 | permanece com o MEI. 251. A partir de quando devo prest
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 30 | apresentação, fica sujeito ao pagamento de multa por at
+10. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 269 | curso do período do pagamento das parcelas contratadas)
+
+Depois (minúscula, normalizada):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11 | Como emitir o boleto do DAS O MEI emite a guia de pagam
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 22 | O pagamento é realizado por meio do Documento de Arreca
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 22 | Sim. O Portal do Empreendedor permite recalcular o DAS
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 31 | A consulta, alteração ou desativação deve ser feita dir
+7. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 | O valor é fixo e calculado com base no salário mínimo v
+8. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 44 | para a apresentação da declaração até o mês anterior ao
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 141 | renda. O código para pagamento do imposto é 0190. O car
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 3 |  Como quem é MEI deve recolher as suas contribuições m
+
+Grafia certa:
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11 | Como emitir o boleto do DAS O MEI emite a guia de pagam
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 22 | O pagamento é realizado por meio do Documento de Arreca
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 5 |  Qual é o prazo para pagamento da primeira parcela e d
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 31 | A consulta, alteração ou desativação deve ser feita dir
+7. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 33 | Sim. O prazo para solicitar a restituição é de até 5 an
+8. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 141 | renda. O código para pagamento do imposto é 0190. O car
+9. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 30 | apresentação, fica sujeito ao pagamento de multa por at
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 32 | aprova automaticamente ou mediante contato com o contri
+
+#### "o mei pode ter funcionario" × "O MEI pode ter funcionário?"
+
+
+Antes (minúscula, sem normalizar):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Lei Complementar nº 238/2026, p. 1 | que seja optante pelo Simples Nacional e que não esteja
+3. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 17 | É a pessoa que trabalha por conta própria e se formaliz
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 8 | jurídica MEI, ela terá direito à regra de proteção?  E
+6. Perguntas e Respostas MEI e Simei (Comitê Gestor do Simples Nacional, 2025), p. 13 | 13  Voltar ao Sumário  qualquer das hipóteses de obriga
+7. Perguntas e Respostas IRPF 2026 (Receita Federal), p. 306 | pertinentes às operações, inclusive com a indicação de
+8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 17 | Depende da legislação específica que rege o cargo públi
+9. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 2 |  Servidor público pode ser MEI?  Quem recebe benefíci
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 39 | O MEI pode solicitar a inclusão do Nome Social como nom
+
+Depois (minúscula, normalizada):
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11 | Como emitir o boleto do DAS O MEI emite a guia de pagam
+3. Lei Complementar nº 238/2026 | Novo teto de faturamento do MEI (Lei Complementar nº 23
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 26 | O MEI deve comunicar formalmente o desligamento do empr
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 1 |  O MEI pode ter sócio ou participar como administrador
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 36 | adicionalmente, os demais que a legislação da previdênc
+7. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 51 |  Normas e procedimentos de Vigilância Sanitária;  Mar
+8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 2 |  Quais são os benefícios e vantagens de formalizar com
+9. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 26 | (GFIP) e informar ao órgão competente? Sim. O MEI é res
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 36 | rural não objeto do MEI. 203. Há limites diferenciados
+
+Grafia certa:
+
+1. Ministério do Empreendedorismo, página Teto do MEI | Novo teto de faturamento do MEI (Lei Complementar nº 23
+2. Lei Complementar nº 238/2026 | Novo teto de faturamento do MEI (Lei Complementar nº 23
+3. Lei Complementar nº 238/2026, p. 1 | §  2º  Para  os  casos  de  afastamento  legal  de  qua
+4. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 26 | O MEI deve comunicar formalmente o desligamento do empr
+5. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 14 | específicas. 20. O MEI pode ter sócio ou participar com
+6. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 36 | rural não objeto do MEI. 203. Há limites diferenciados
+7. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 17 | com carteira assinada? Sim. O MEI pode trabalhar com ca
+8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 4 | transporte? Empregado do MEI  Quantos empregados o Mic
+9. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 26 | (GFIP) e informar ao órgão competente? Sim. O MEI é res
+10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 1 |  O MEI pode ter sócio ou participar como administrador
