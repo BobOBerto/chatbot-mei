@@ -22,6 +22,8 @@ A busca tem **vagas reservadas**, para que nenhum documento tome todas as vagas:
 
 As buscas do MEI e a geral usam MMR (*Maximal Marginal Relevance*), que evita trazer vários trechos repetindo o mesmo assunto.
 
+Antes da busca, `normalize_query()` escreve as siglas em maiúsculas, como aparecem nos documentos ("mei" → "MEI", "das" → "DAS" só quando é a sigla). O prompt continua recebendo a pergunta original.
+
 Além dos trechos, todo prompt leva os **fatos essenciais** de `conhecimento/fatos_essenciais.txt`: o teto do MEI ano a ano, o número de empregados e a extinção da DIRF, cada um com a sua fonte. Eles entram sempre, independentemente da busca, e prevalecem sobre os trechos. O motivo: a pergunta curta "Qual o teto do MEI em 2027?" não recuperava o trecho certo, e o bot respondia que não tinha encontrado a informação. O arquivo é `.txt` de propósito, para não ser indexado.
 
 ## Tecnologias
@@ -126,6 +128,8 @@ Na **rodada de entrega**, o bot acertou **10 de 10 perguntas** (8 sobre o tema e
 
 No teste **Fatos essenciais e fontes legíveis**, feito depois, o bot acertou **7 de 7**: o teto de 2027 em três formulações ("Qual o teto do MEI em 2027?", "Teto MEI 2027" e a formulação longa), o teto de 2028 como continuação da conversa, a contratação de funcionário, a DIRF e uma pergunta fora do tema. Em nenhuma resposta a fonte mostrou o nome de um arquivo interno.
 
+No **teste real com uma usuária**, no app publicado, apareceram quatro falhas: respostas vazias (o raciocínio interno do modelo gastava todos os tokens), "não encontrei" em perguntas básicas como "o que é um das", um agradecimento recusado como fora do tema e siglas em minúsculo ("mei", "das") que afastavam a busca do trecho certo. As correções foram o raciocínio "low" no modelo, um glossário curto nos fatos essenciais, uma regra de cordialidade para cumprimentos e agradecimentos e a função `normalize_query()` antes da busca. Resultado: **6 de 6** nas perguntas dela, e a busca em minúsculo ficou bem mais próxima da busca na grafia certa: de 2 para 5 trechos em comum (de 10) em "o que é um das" e de 1 para 6 em "o mei pode ter funcionario".
+
 **O que se aprendeu:** os erros vinham mais da **busca** do que do modelo. O modelo de embeddings lê só os primeiros **128 tokens** de cada trecho (uns 500 caracteres). Com trechos de 1000 caracteres, 43% do texto dos PDFs ficava invisível para a busca. Com trechos de 400 caracteres, nada fica de fora. Além disso, o P&R do IRPF tem **83% dos trechos** da base e tomava as vagas das perguntas sobre o MEI. As vagas reservadas para as notas de atualização e para os PDFs do MEI resolveram isso. Também se aprendeu a mudar uma coisa por vez e a medir cada mudança com a mesma bateria de perguntas, porque um ajuste que corrige uma pergunta pode piorar outra.
 
 ## Limitações conhecidas
@@ -134,5 +138,7 @@ No teste **Fatos essenciais e fontes legíveis**, feito depois, o bot acertou **
 - **MEI e Imposto de Renda:** a regra sai certa (ser MEI, por si só, não obriga nem dispensa a declaração), mas o bot às vezes acrescenta detalhes que não estão nos documentos.
 - **Fonte não oficial:** "Perguntas e Respostas sobre o MEI (2026)" é uma compilação não oficial, feita a partir das perguntas frequentes do Portal do Empreendedor. Os números dela devem ser conferidos na fonte oficial. Por exemplo, o percentual de INSS patronal que ela cita para a contratação de empregado (3,5%) deve ser conferido no Portal do Empreendedor.
 - **Primeiro acesso demorado:** quando o app publicado acorda ou não encontra o índice, ele baixa o modelo de embeddings e indexa toda a base antes da primeira resposta. Isso pode levar alguns minutos.
+- **Perguntas sem acento:** palavras sem acento, como "funcionario", também afastam a busca do trecho certo, e a normalização só corrige as siglas.
+- **App dormindo:** no plano gratuito do Streamlit Community Cloud, o app dorme depois de algumas horas sem uso. Quem entra nesse momento vê uma tela com um botão para acordá-lo, e depois espera de 3 a 5 minutos de preparação.
 - **Limites da Groq gratuita:** o plano gratuito tem um limite por minuto (8 mil tokens) e uma **cota diária** (200 mil tokens por modelo). Como cada pergunta usa uns 3 mil tokens, a cota rende **cerca de 70 perguntas por dia por modelo**, somando os testes e o app publicado, que usam a mesma chave. Quando o modelo principal (`openai/gpt-oss-120b`) chega ao limite, o app passa a pergunta para um **modelo reserva**, o `openai/gpt-oss-20b`, que tem a sua própria cota. O reserva é menor, e as respostas podem sair um pouco menos cuidadosas. Se os dois estiverem sem cota, o app mostra "O assistente atingiu o limite de uso no momento. Tente novamente em alguns minutos."
 - **Não substitui um contador:** o bot dá orientação geral a partir dos documentos oficiais. Para casos específicos, procure um contador, o Portal do Empreendedor (gov.br/mei) ou a Receita Federal.
