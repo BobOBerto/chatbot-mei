@@ -4,7 +4,7 @@ Chatbot que responde dúvidas sobre o **MEI (Microempreendedor Individual)** e s
 
 É pensado para o microempreendedor leigo: responde em português simples, sempre a partir de documentos oficiais, e diz de qual documento, ano e página tirou a informação. Não substitui um contador.
 
-App publicado: (link)
+App publicado: https://chatbot-mei-fmu.streamlit.app
 
 ## Como funciona (RAG)
 
@@ -21,6 +21,8 @@ A busca tem **vagas reservadas**, para que nenhum documento tome todas as vagas:
 - 5 vagas para a **busca geral**, em toda a base.
 
 As buscas do MEI e a geral usam MMR (*Maximal Marginal Relevance*), que evita trazer vários trechos repetindo o mesmo assunto.
+
+Além dos trechos, todo prompt leva os **fatos essenciais** de `conhecimento/fatos_essenciais.txt`: o teto do MEI ano a ano, o número de empregados e a extinção da DIRF, cada um com a sua fonte. Eles entram sempre, independentemente da busca, e prevalecem sobre os trechos. O motivo: a pergunta curta "Qual o teto do MEI em 2027?" não recuperava o trecho certo, e o bot respondia que não tinha encontrado a informação. O arquivo é `.txt` de propósito, para não ser indexado.
 
 ## Tecnologias
 
@@ -112,9 +114,17 @@ A origem, a data e a situação de cada documento estão em [FONTES.md](FONTES.m
 
 Cada trecho indexado guarda o nome do arquivo, o ano (tirado do nome do arquivo) e o número da página. Por isso, ponha o ano no nome do PDF, como os que já estão na pasta.
 
+Também:
+
+- **Fatos críticos** (valores e datas que o bot não pode errar): edite `conhecimento/fatos_essenciais.txt`, um fato por linha, com a fonte. Esse arquivo não é indexado, então não precisa rodar o `ingest.py`.
+- **Mudanças no que o `ingest.py` grava** (metadados, divisão em trechos): aumente a constante `INDEX_VERSION` em `rag.py`. Assim o app sabe que o índice antigo não serve mais, mesmo que os arquivos da base não tenham mudado.
+- **App publicado:** depois de mudar a base e fazer o push, use **Reboot app** no painel do Streamlit Community Cloud. O app recria o índice no primeiro acesso.
+
 ## Resultados dos testes
 
 Na **rodada de entrega**, o bot acertou **10 de 10 perguntas** (8 sobre o tema e 2 fora dele, que ele recusou corretamente). Uma pergunta extra de IRPF saiu parcialmente certa. As perguntas, as respostas e todas as rodadas anteriores estão em [TESTES.md](TESTES.md).
+
+No teste **Fatos essenciais e fontes legíveis**, feito depois, o bot acertou **7 de 7**: o teto de 2027 em três formulações ("Qual o teto do MEI em 2027?", "Teto MEI 2027" e a formulação longa), o teto de 2028 como continuação da conversa, a contratação de funcionário, a DIRF e uma pergunta fora do tema. Em nenhuma resposta a fonte mostrou o nome de um arquivo interno.
 
 **O que se aprendeu:** os erros vinham mais da **busca** do que do modelo. O modelo de embeddings lê só os primeiros **128 tokens** de cada trecho (uns 500 caracteres). Com trechos de 1000 caracteres, 43% do texto dos PDFs ficava invisível para a busca. Com trechos de 400 caracteres, nada fica de fora. Além disso, o P&R do IRPF tem **83% dos trechos** da base e tomava as vagas das perguntas sobre o MEI. As vagas reservadas para as notas de atualização e para os PDFs do MEI resolveram isso. Também se aprendeu a mudar uma coisa por vez e a medir cada mudança com a mesma bateria de perguntas, porque um ajuste que corrige uma pergunta pode piorar outra.
 
@@ -122,6 +132,7 @@ Na **rodada de entrega**, o bot acertou **10 de 10 perguntas** (8 sobre o tema e
 
 - **Volta ao Simei depois da exclusão:** ao responder sobre DAS atrasado e exclusão do Simples Nacional, o bot às vezes diz que a nova opção é feita em setembro. Para o MEI, o mês é **janeiro**; setembro é o mês da opção pelo Simples Nacional.
 - **MEI e Imposto de Renda:** a regra sai certa (ser MEI, por si só, não obriga nem dispensa a declaração), mas o bot às vezes acrescenta detalhes que não estão nos documentos.
+- **Fonte não oficial:** "Perguntas e Respostas sobre o MEI (2026)" é uma compilação não oficial, feita a partir das perguntas frequentes do Portal do Empreendedor. Os números dela devem ser conferidos na fonte oficial. Por exemplo, o percentual de INSS patronal que ela cita para a contratação de empregado (3,5%) deve ser conferido no Portal do Empreendedor.
 - **Primeiro acesso demorado:** quando o app publicado acorda ou não encontra o índice, ele baixa o modelo de embeddings e indexa toda a base antes da primeira resposta. Isso pode levar alguns minutos.
 - **Limites da Groq gratuita:** o plano gratuito limita os tokens por minuto. Com muitas perguntas seguidas, a Groq pode recusar pedidos por alguns segundos.
 - **Não substitui um contador:** o bot dá orientação geral a partir dos documentos oficiais. Para casos específicos, procure um contador, o Portal do Empreendedor (gov.br/mei) ou a Receita Federal.
