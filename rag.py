@@ -17,6 +17,7 @@ import os
 import re
 from datetime import date
 
+import groq
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_community.embeddings import FastEmbedEmbeddings
@@ -64,6 +65,10 @@ EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 # Modelo de linguagem na Groq
 LLM_MODEL = "openai/gpt-oss-120b"
+# Modelo reserva, usado só quando o principal estoura o limite de uso (429).
+# Na Groq, cada modelo tem a sua linha de limites (no plano gratuito, 200 mil
+# tokens por dia para cada um dos dois).
+LLM_FALLBACK_MODEL = "openai/gpt-oss-20b"
 
 # Quantos trechos buscar para cada pergunta
 TOP_K = 10  # trechos curtos (~400 caracteres): 10 cabem no espaço de 4 dos antigos
@@ -173,8 +178,15 @@ def retrieve(store, query: str):
 
 
 def get_llm():
-    """Modelo de linguagem da Groq. Temperatura 0 = respostas mais consistentes."""
-    return ChatGroq(model=LLM_MODEL, temperature=0, max_tokens=2048)
+    """Modelo de linguagem da Groq, com um reserva para quando acabar a cota.
+
+    Temperatura 0 = respostas mais consistentes. Se o modelo principal
+    responder com erro de limite (429), a mesma pergunta vai para o reserva,
+    com os mesmos parâmetros. Outros erros não trocam de modelo.
+    """
+    main = ChatGroq(model=LLM_MODEL, temperature=0, max_tokens=2048)
+    fallback = ChatGroq(model=LLM_FALLBACK_MODEL, temperature=0, max_tokens=2048)
+    return main.with_fallbacks([fallback], exceptions_to_handle=(groq.RateLimitError,))
 
 
 # Nomes legíveis dos PDFs, para as fontes mostradas ao usuário

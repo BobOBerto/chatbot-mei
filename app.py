@@ -3,6 +3,7 @@
 # Se o banco de conhecimento não existir, o app o cria sozinho na 1ª vez.
 import os
 
+import groq
 import streamlit as st
 
 import ingest
@@ -129,4 +130,12 @@ if question:
                 {"role": "assistant", "content": answer, "sources": sources}
             )
         except Exception as error:
-            st.error(f"Erro ao responder: {error}")
+            # Limite de uso da Groq (429), mesmo depois do modelo reserva:
+            # mensagem simples, sem o texto técnico da API
+            if isinstance(error, groq.RateLimitError) or getattr(error, "status_code", None) == 429:
+                st.warning(
+                    "O assistente atingiu o limite de uso no momento. "
+                    "Tente novamente em alguns minutos."
+                )
+            else:
+                st.error(f"Erro ao responder: {error}")
