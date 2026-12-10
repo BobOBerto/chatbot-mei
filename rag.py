@@ -298,8 +298,14 @@ Regras:
 3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
    e as notas de atualização prevalecem sobre os documentos. Diga de que ano é a informação.
 4. No fim da resposta, escreva o título "Fontes:" e, abaixo dele, cada fonte que
-   você usou UMA ÚNICA VEZ, uma por linha, começando com "- ". Copie EXATAMENTE a
-   linha "Fonte" do trecho, ou a fonte indicada no fato essencial. Se várias
+   você usou UMA ÚNICA VEZ, uma por linha, começando com "- ". Copie EXATAMENTE o
+   texto que vem depois de "Fonte:" na linha "Fonte" do trecho, ou a fonte
+   indicada no fato essencial, SEM a palavra "Fonte:" no início da linha.
+   Formato exato:
+   Fontes:
+   - Lei Complementar nº 238/2026
+   - Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48
+   Se várias
    informações vêm da mesma fonte, ela aparece uma vez só. Não use o rótulo
    "Citação:" e não cite fontes no meio do texto. Nunca invente, deduza ou altere
    um número de página: a página ("p. N") vem SOMENTE da linha "Fonte". Números no
