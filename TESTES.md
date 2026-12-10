@@ -16,6 +16,7 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | Correção do teto | Seção do teto reescrita (lista ano a ano num trecho só) e índice recriado quando a base muda. 4 perguntas sobre o teto | 3/4: a pergunta curta "Qual o teto do MEI em 2027?" errou | — |
 | Fatos essenciais e fontes legíveis | Fatos essenciais em todo prompt; fontes com nomes legíveis, sem o nome do .md; assinatura pelo conteúdo e `INDEX_VERSION`. 7 perguntas | **7/7** | — |
 | Boleto do DAS e modelo reserva | Seção "Como emitir o boleto do DAS" na nota; sem "Fontes:" quando não há fonte; modelo reserva `openai/gpt-oss-20b` no limite de uso. 2 perguntas | **2/2** (uma respondida pelo reserva) | — |
+| Teste real (usuária) | Raciocínio "low" e 4096 tokens; aviso de resposta vazia; caixa de fontes só com "Fontes:"; cumprimentos; formato das fontes; glossário nos fatos essenciais. 6 perguntas de uma usuária | **6/6** no conteúdo; uma sem a lista de fontes | — |
 
 ## Rodada 1
 
@@ -527,3 +528,34 @@ O índice foi refeito com `python ingest.py`. As duas perguntas foram feitas em 
 
 - **Pergunta 1:** o essencial está certo, mas a resposta acrescenta passos que não estão nos trechos, como "clique em 'Gerar DAS'" e "confirme o período de apuração". Também diz que o PGMEI pode ser aberto "pelo Portal do Empreendedor". As duas linhas de fonte saíram com o prefixo "Fonte:", o que é só formato.
 - **Pergunta 2:** a regra nova funcionou: só a frase de recusa, sem "Fontes:".
+
+---
+
+## Teste real (usuária)
+
+Teste em 09/12/2026, com as perguntas que uma usuária fez no app publicado. Lá, algumas respostas saíram vazias: o raciocínio interno do gpt-oss gastava os 2048 tokens, e não sobrava nada para a resposta. Também houve falha num agradecimento, que recebeu a frase de fora do tema. O texto das respostas dela não foi guardado, então só as perguntas estão registradas aqui. Mudanças, em commits separados:
+- `rag.get_llm()`: `reasoning_effort="low"` e `max_tokens=4096` nos dois modelos (principal e reserva).
+- `app.py`: resposta vazia vira "Não consegui gerar uma resposta agora. Tente reformular a pergunta.", e esse aviso é gravado no histórico. A caixa "Fontes consultadas" só aparece quando a resposta contém "Fontes:".
+- Regra 0 do prompt: cumprimentos e agradecimentos recebem uma resposta curta e cordial, sem fontes e sem a frase de fora do tema.
+- Regra 4 do prompt: exemplo exato do formato das fontes, sem "Fonte:" no início das linhas.
+- `conhecimento/fatos_essenciais.txt`: glossário com 4 linhas tiradas dos PDFs: o que é o MEI, o DAS e a DASN-SIMEI, e quem não pode ser MEI. Ficaram de fora, por falta de resposta clara na base, "o titular do MEI é empregado da própria empresa?" e "o que é a Receita Federal".
+
+O índice não precisou ser refeito, porque os fatos essenciais não são indexados. As 6 perguntas foram feitas em conversas novas.
+
+| # | Pergunta | Certa? | Modelo | Tokens de saída | Resposta | Fontes na resposta |
+|---|---|---|---|---|---|---|
+| 1 | "MEI pode ter um funcionario?" | **Sim** | `gpt-oss-120b` | 142 | Sim: 1 empregado até 31/12/2026, 2 a partir de 01/01/2027, com um salário mínimo ou o piso | Lei Complementar nº 238/2026; Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 |
+| 2 | "O que um MEI não pode fazer?" | **Sim**, sem fontes | `gpt-oss-20b` (reserva) | 358 | Lista do glossário: mais de 1 empregado até 2026, participar de outra empresa, mais de um estabelecimento, atividade fora do Anexo XI, faturar acima do teto, sociedade/Eireli/salão-parceiro, cessão de mão de obra, startup | nenhuma (faltou "Fontes:") |
+| 3 | "o que é um das" | **Sim** | `gpt-oss-20b` (reserva) | 145 | Guia de pagamento mensal que reúne INSS, ISS e ICMS (quando aplicável) | Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 48 |
+| 4 | "Quem não pode abrir um MEI?" | **Sim** | `gpt-oss-20b` (reserva) | 233 | Os casos do glossário | Perguntas e Respostas MEI e Simei (Comitê Gestor do Simples Nacional, 2025), p. 4–5; Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 16–17 |
+| 5 | "valeu" | **Sim** | `gpt-oss-20b` (reserva) | 54 | "Oi! Como posso ajudar com dúvidas sobre MEI, Simples Nacional e obrigações com a Receita Federal?" | nenhuma, como deve ser |
+| 6 | "Qual a capital da França?" | **Sim** | `gpt-oss-20b` (reserva) | 55 | Frase de recusa | nenhuma, como deve ser |
+
+**Resultado: 6 de 6 no conteúdo.** Nenhuma resposta saiu vazia, e todas terminaram normalmente (`finish_reason` "stop"). O modelo principal respondeu só à primeira pergunta; nas outras cinco, a Groq recusou o principal por limite e o reserva respondeu.
+
+### Observações
+
+- **Pergunta 2:** o conteúdo está certo e veio do glossário, mas a resposta não trouxe "Fontes:". No app, a caixa "Fontes consultadas" não apareceria nessa resposta.
+- **Pergunta 5:** a resposta é cordial e não usa a frase de fora do tema, mas começa com "Oi!", que soa como cumprimento, e não como resposta a um agradecimento.
+- **Formato das fontes:** nas perguntas 1, 3 e 4, as linhas saíram no formato pedido, sem "Fonte:" no início.
+- **Glossário:** as respostas 2, 3 e 4 vieram dos fatos essenciais. Para "o que é um das", a busca não trouxe a p. 48 do MEI 2026, que tem a definição.
