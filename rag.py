@@ -143,6 +143,43 @@ def get_vectorstore(embeddings=None):
     )
 
 
+# Siglas que o modelo de embeddings só reconhece bem em maiúsculas (ou na
+# grafia usual). Ex.: "mei" minúsculo não ficava perto dos trechos com "MEI".
+ACRONYMS = {
+    "mei": "MEI", "dasn": "DASN", "simei": "Simei", "pgmei": "PGMEI",
+    "ccmei": "CCMEI", "cnpj": "CNPJ", "cpf": "CPF", "inss": "INSS",
+    "fgts": "FGTS", "irpf": "IRPF", "icms": "ICMS", "iss": "ISS",
+}
+ACRONYM_PATTERN = re.compile(r"\b(" + "|".join(ACRONYMS) + r")\b", re.IGNORECASE)
+
+# "das" é também contração de "de + as" ("data das declarações"). Só vira a
+# sigla DAS depois destas palavras ou no fim da frase.
+DAS_PREVIOUS_WORDS = {
+    "um", "o", "do", "no", "ao", "pagar", "pago", "paguei", "emitir", "gerar",
+    "boleto", "guia", "atrasar", "atrasado", "atraso", "valor",
+}
+DAS_PATTERN = re.compile(r"\bdas\b", re.IGNORECASE)
+
+
+def normalize_query(text: str) -> str:
+    """Escreve as siglas do MEI do jeito que aparecem nos documentos.
+
+    Usada só na busca (retrieve): o prompt continua com a pergunta original.
+    "me" nunca muda, porque as regras usam limites de palavra (\\b).
+    """
+    text = ACRONYM_PATTERN.sub(lambda m: ACRONYMS[m.group(1).lower()], text)
+
+    def fix_das(match):
+        before = re.search(r"(\w+)\W*$", text[: match.start()])
+        previous = before.group(1).lower() if before else ""
+        is_last_word = not re.search(r"\w", text[match.end():])
+        if previous in DAS_PREVIOUS_WORDS or is_last_word:
+            return "DAS"
+        return match.group(0)
+
+    return DAS_PATTERN.sub(fix_das, text)
+
+
 def retrieve(store, query: str):
     """Busca os trechos da pergunta, com vagas reservadas.
 
@@ -153,8 +190,9 @@ def retrieve(store, query: str):
     A das atualizações não: a nota é pequena e dividida por assunto, e lá o
     MMR trocava o trecho certo (ex.: o teto de 2027) por outro "diferente".
     """
-    # Transforma a pergunta em vetor uma vez só e reaproveita nas três buscas
-    vector = store.embeddings.embed_query(query)
+    # Transforma a pergunta em vetor uma vez só e reaproveita nas três buscas.
+    # Antes, escreve as siglas em maiúsculas ("mei" -> "MEI").
+    vector = store.embeddings.embed_query(normalize_query(query))
 
     def search(k, filter=None):
         return store.max_marginal_relevance_search_by_vector(
