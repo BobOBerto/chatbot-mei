@@ -1,6 +1,6 @@
 # Bateria de testes do Chatbot MEI
 
-Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a **rodada de entrega**, de novo com as 10 e a extra de IRPF. A **rodada 1** vem logo abaixo. As outras estão no fim do arquivo, em ordem. A configuração atual é a da **rodada de entrega**: busca e prompt da rodada 6, nota de atualização da rodada final 2 e limite de 2048 tokens na resposta.
+Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a **rodada de entrega**, de novo com as 10 e a extra de IRPF. A **rodada 1** vem logo abaixo. As outras estão no fim do arquivo, em ordem. Depois da entrega vieram testes menores, só com as perguntas afetadas por cada correção. Todos estão na tabela abaixo e no fim do arquivo.
 
 | Rodada | Configuração | Acerto | Pergunta extra de IRPF |
 |---|---|---|---|
@@ -13,6 +13,8 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | Final | Igual à 6, com duas seções novas na nota de atualização (MEI e IRPF; volta ao Simei). Só as perguntas 1, 3, 4 e 8 | 3/4: a 4 foi corrigida, a 3 piorou | — |
 | Final 2 | Seções da nota encurtadas (um trecho cada) e `max_tokens=2048`. Perguntas 1, 3 (duas vezes), 4 e 8 | **4/4** | — |
 | **Entrega** | Configuração final (igual à rodada final 2). As 10 perguntas e a extra | **10/10** | Parcialmente certa |
+| Correção do teto | Seção do teto reescrita (lista ano a ano num trecho só) e índice recriado quando a base muda. 4 perguntas sobre o teto | 3/4: a pergunta curta "Qual o teto do MEI em 2027?" errou | — |
+| Fatos essenciais e fontes legíveis | Fatos essenciais em todo prompt; fontes com nomes legíveis, sem o nome do .md; assinatura pelo conteúdo e `INDEX_VERSION`. 7 perguntas | **7/7** | — |
 
 ## Rodada 1
 
