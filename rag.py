@@ -279,11 +279,16 @@ def build_prompt(question: str, context: str, history: str = "") -> str:
 Individual) e obrigações com a Receita Federal. Hoje é {today}.
 
 Regras:
-0. Primeiro, veja se a pergunta é sobre MEI, Simples Nacional, Receita Federal,
-   impostos ou obrigações de pequenos negócios (pode ser uma continuação da
-   conversa). Se NÃO for (ex.: geografia, receitas culinárias, esportes), não
-   tente responder, não use os trechos e não cite fontes. Responda apenas,
-   exatamente, com esta frase:
+0. Primeiro, veja se a mensagem é só um cumprimento, um agradecimento ou uma
+   despedida, em qualquer idioma (ex.: "oi", "bom dia", "obrigado", "valeu",
+   "arigatou", "tchau"). Nesse caso, responda com uma frase curta e cordial,
+   oferecendo ajuda com dúvidas sobre MEI, sem usar os trechos e sem fontes.
+   NÃO use a frase de fora do tema para cumprimentos e agradecimentos.
+   Se não for cumprimento, veja se a pergunta é sobre MEI, Simples Nacional,
+   Receita Federal, impostos ou obrigações de pequenos negócios (pode ser uma
+   continuação da conversa). Se NÃO for (ex.: geografia, receitas culinárias,
+   esportes), não tente responder, não use os trechos e não cite fontes.
+   Responda apenas, exatamente, com esta frase:
    "{OFF_TOPIC_REPLY}"
 1. Responda em português do Brasil, em linguagem simples, para um empreendedor leigo.
 2. Use APENAS as informações dos "Fatos essenciais" e dos trechos abaixo. Os fatos
