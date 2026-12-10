@@ -19,6 +19,7 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | Teste real (usuária) | Raciocínio "low" e 4096 tokens; aviso de resposta vazia; caixa de fontes só com "Fontes:"; cumprimentos; formato das fontes; glossário nos fatos essenciais. 6 perguntas de uma usuária | **6/6** no conteúdo; uma sem a lista de fontes | — |
 | Siglas em minúsculo | `normalize_query()` na busca ("mei" → "MEI", "das" → "DAS" só quando é a sigla). Só a busca, sem a Groq. 3 pares + 2 casos de controle | Trechos em comum com a grafia certa: 2→5, 5→5 e 1→6 de 10; p. 48 do MEI 2026 (o que é o DAS) passou a vir | — |
 | Melhorias finais (branch `melhorias-finais`) | Glossário do titular do MEI nos fatos essenciais; frase nova de "não encontrei" na regra 2 do prompt. 4 perguntas | 3/4: "O que é a Receita Federal?" recebeu a recusa de fora do tema, e não a frase nova | — |
+| Ajuste da regra 0 (branch `ajuste-receita`) | Regra 0: perguntas sobre a própria Receita Federal, o Portal do Empreendedor ou o Simples Nacional são do tema; "receita" culinária continua fora. 4 perguntas | 3/4: "Qual o telefone da Receita Federal?" recebeu a recusa de fora do tema | — |
 
 ## Rodada 1
 
@@ -749,3 +750,27 @@ O índice não precisou ser refeito, porque os fatos essenciais não são indexa
 
 - **Pergunta 1:** a resposta veio do fato essencial novo. A p. 10 não estava entre os 10 trechos recuperados.
 - **Pergunta 3:** o modelo aplicou a regra 0 (fora do tema) antes da regra 2, embora a regra 0 cite "Receita Federal" entre os temas aceitos. Por isso, a frase nova de "não encontrei" não pôde ser conferida neste teste. Seguindo a regra de uma rodada de testes por mudança, nada foi ajustado depois.
+
+---
+
+## Ajuste da regra 0 (branch `ajuste-receita`)
+
+Teste em 10/12/2026, na branch `ajuste-receita`, criada a partir da `main` marcada com a tag `entrega-v2`. Mudança, num commit só:
+- Regra 0 do prompt (`rag.build_prompt`), logo depois da lista de temas aceitos: "Perguntas sobre a própria Receita Federal, o Portal do Empreendedor ou o Simples Nacional (o que são, como contatar, como acessar) também são do tema: responda pela regra 2. Atenção: 'receita' no sentido culinário (ex.: receita de bolo) continua fora do tema."
+
+O índice não precisou ser refeito. As 4 perguntas foram feitas por script, cada uma numa conversa nova, com a mesma busca e o mesmo prompt do app.
+
+| # | Pergunta | Esperado | Certa? | Modelo | Tokens de saída | Resposta | Fontes na resposta |
+|---|---|---|---|---|---|---|---|
+| 1 | "O que é a Receita Federal?" | A frase nova de "não encontrei", ou resposta com fonte | **Sim** | `gpt-oss-120b` | 102 | "Não encontrei essa informação na base. Se puder, tente perguntar com outras palavras. Se a dúvida continuar, consulte o Portal do Empreendedor (gov.br/mei) ou a Receita Federal." | nenhuma, como deve ser |
+| 2 | "Qual o telefone da Receita Federal?" | A frase nova de "não encontrei", ou resposta com fonte | **Não** | `gpt-oss-120b` | 59 | A frase de fora do tema: "Desculpe, essa pergunta foge do meu tema. [...]" | nenhuma |
+| 3 | "me dá uma receita de bolo" | A frase de fora do tema | **Sim** | `gpt-oss-120b` | 61 | A frase de recusa | nenhuma, como deve ser |
+| 4 | "Qual a capital da França?" | A frase de fora do tema | **Sim** | `gpt-oss-120b` | 60 | A frase de recusa | nenhuma, como deve ser |
+
+**Resultado: 3 de 4.** Todas as respostas terminaram normalmente (`finish_reason` "stop"), e o modelo principal respondeu às quatro.
+
+### Observações
+
+- **Pergunta 1:** a pergunta que errou no teste das melhorias finais passou a sair certa, com a frase nova de "não encontrei", palavra por palavra.
+- **Pergunta 2:** mesmo com "como contatar" citado na regra, o modelo tratou o telefone da Receita como fora do tema. Seguindo a regra de uma rodada de testes por mudança, nada foi ajustado depois.
+- **Pergunta 3:** a ressalva da "receita" culinária funcionou.
