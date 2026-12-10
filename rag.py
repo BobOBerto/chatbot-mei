@@ -205,6 +205,7 @@ SECTION_SOURCES = {
     "Obrigações que continuam valendo em 2026": "Receita Federal e Portal do Simples Nacional",
     "MEI precisa declarar Imposto de Renda?": "Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 12",
     "Como voltar ao Simei depois da exclusão": "Exclusão do Simples Nacional 2026 (Receita Federal), p. 5",
+    "Como emitir o boleto do DAS": "Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11",
 }
 # Seção sem fonte cadastrada (ex.: a introdução da nota)
 NOTE_FALLBACK = "Notas de atualização (dezembro de 2026)"

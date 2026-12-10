@@ -69,3 +69,9 @@ Fonte: "MEI e SIMEI – Perguntas e Respostas" (2025), p. 12.
 O MEI excluído do Simples Nacional pede a volta ao Simei em janeiro: para a exclusão a partir de 1º/01/2027, o pedido é feito em janeiro de 2027. Para o MEI, o mês é janeiro, e não setembro (setembro vale para a opção pelo Simples Nacional fora do Simei).
 
 Fonte: Receita Federal, "Exclusão do Simples Nacional 2026", p. 5.
+
+## Como emitir o boleto do DAS
+
+O MEI emite a guia de pagamento mensal (DAS do MEI) pelo Programa Gerador PGMEI, no Portal do Simples Nacional, pelo App MEI no celular ou num Totem do Sebrae. Depois, paga no banco, na lotérica ou online, dentro do próprio PGMEI. Também pode cadastrar o débito automático.
+
+Fonte: "MEI e SIMEI – Perguntas e Respostas" (2025), p. 11.
