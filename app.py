@@ -75,6 +75,9 @@ st.title("💼 Chatbot MEI")
 st.write("Tire dúvidas sobre MEI, DAS, declaração anual e Receita Federal.")
 
 
+EMPTY_REPLY = "Não consegui gerar uma resposta agora. Tente reformular a pergunta."
+
+
 def show_sources(sources):
     """Mostra as fontes usadas numa caixa que abre e fecha."""
     if sources:
@@ -117,13 +120,22 @@ if question:
 
             # A resposta aparece aos poucos (streaming)
             answer = st.write_stream(chunk.content for chunk in llm.stream(prompt))
+            if not isinstance(answer, str):  # sem nenhum pedaço de texto
+                answer = "".join(str(part) for part in answer or [])
 
-            # Lista de fontes, sem repetição. Pergunta fora do tema: sem fontes.
-            if answer.strip().startswith(rag.OFF_TOPIC_START):
-                sources = []
-            else:
-                # Mesmos nomes legíveis do prompt (rag.citation), sem repetição
+            # Resposta vazia (ex.: o modelo gastou os tokens só raciocinando):
+            # avisa o usuário e grava o aviso no histórico, no lugar do vazio
+            if not answer.strip():
+                answer = EMPTY_REPLY
+                st.markdown(answer)
+
+            # Caixa de fontes só quando a própria resposta traz "Fontes:"
+            # (recusas, cumprimentos e respostas vazias não mostram fontes).
+            # Mesmos nomes legíveis do prompt (rag.citation), sem repetição.
+            if "Fontes:" in answer:
                 sources = list(dict.fromkeys(rag.citation(d.metadata) for d in docs))
+            else:
+                sources = []
             show_sources(sources)
 
             st.session_state.messages.append(
