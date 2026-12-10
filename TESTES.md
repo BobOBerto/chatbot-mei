@@ -15,6 +15,7 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | **Entrega** | Configuração final (igual à rodada final 2). As 10 perguntas e a extra | **10/10** | Parcialmente certa |
 | Correção do teto | Seção do teto reescrita (lista ano a ano num trecho só) e índice recriado quando a base muda. 4 perguntas sobre o teto | 3/4: a pergunta curta "Qual o teto do MEI em 2027?" errou | — |
 | Fatos essenciais e fontes legíveis | Fatos essenciais em todo prompt; fontes com nomes legíveis, sem o nome do .md; assinatura pelo conteúdo e `INDEX_VERSION`. 7 perguntas | **7/7** | — |
+| Boleto do DAS e modelo reserva | Seção "Como emitir o boleto do DAS" na nota; sem "Fontes:" quando não há fonte; modelo reserva `openai/gpt-oss-20b` no limite de uso. 2 perguntas | **2/2** (uma respondida pelo reserva) | — |
 
 ## Rodada 1
 
@@ -503,3 +504,26 @@ O índice foi refeito com `python ingest.py`. As perguntas passaram pelo mesmo c
 
 - **Pergunta 1:** é a que errava no teste anterior ("não encontrei"). A busca continua sem trazer o trecho "Teto ano a ano" para essa formulação, mas agora a resposta vem dos fatos essenciais.
 - **Formato das fontes:** todas as respostas usaram "Fontes:" e nenhuma usou "Citação:". Dois desvios pequenos: na pergunta 3, a linha saiu como "- Fonte: Lei Complementar nº 238/2026"; na 5, o modelo acrescentou "(teto de empregados do MEI)" depois do nome da lei.
+
+---
+
+## Boleto do DAS e modelo reserva
+
+Teste em 09/12/2026, com só duas perguntas, porque a cota diária da Groq estava no fim. Ela é a mesma usada pelo app publicado. Mudanças, em commits separados:
+- `conhecimento/notas_atualizacao_2026.md`: seção "Como emitir o boleto do DAS", tirada do MEI e SIMEI 2025, p. 11. Virou um único trecho, de 363 caracteres, com a fonte "Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11" (`SECTION_SOURCES`).
+- Regra 4 do prompt: se a resposta não usou nenhuma fonte, não se escreve o título "Fontes:".
+- `rag.get_llm()`: o `openai/gpt-oss-120b` ganhou o reserva `openai/gpt-oss-20b` (`with_fallbacks`, com os mesmos parâmetros), que só entra no erro de limite (429). O `app.py` mostra "O assistente atingiu o limite de uso no momento. Tente novamente em alguns minutos." quando os dois estão sem cota. Antes do teste real, um teste simulado sem chamar a API confirmou que o reserva responde no `invoke` e no `stream` e que outros erros não trocam de modelo.
+
+O índice foi refeito com `python ingest.py`. As duas perguntas foram feitas em conversas novas.
+
+| # | Pergunta | Certa? | Modelo que respondeu | Resposta | Fontes na resposta |
+|---|---|---|---|---|---|
+| 1 | "Como emito o boleto DAS?" | **Sim** | `openai/gpt-oss-120b` (principal) | Pelo PGMEI, no Portal do Simples Nacional, pelo app do MEI ou num Totem do Sebrae; paga no banco, na lotérica ou pela internet; pode cadastrar o débito automático | Perguntas e Respostas MEI e Simei (CGSN, 2025), p. 11; Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 22 |
+| 2 | "Qual a capital da França?" | **Sim** | `openai/gpt-oss-20b` (reserva) | Frase de recusa, sem o título "Fontes:" | nenhuma |
+
+**Resultado: 2 de 2.** O trecho novo da nota veio em 1º lugar na busca da pergunta 1. Na pergunta 2, a Groq recusou o modelo principal por limite e o reserva respondeu, sem erro para o usuário.
+
+### Observações
+
+- **Pergunta 1:** o essencial está certo, mas a resposta acrescenta passos que não estão nos trechos, como "clique em 'Gerar DAS'" e "confirme o período de apuração". Também diz que o PGMEI pode ser aberto "pelo Portal do Empreendedor". As duas linhas de fonte saíram com o prefixo "Fonte:", o que é só formato.
+- **Pergunta 2:** a regra nova funcionou: só a frase de recusa, sem "Fontes:".
