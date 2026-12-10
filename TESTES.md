@@ -18,6 +18,7 @@ Há seis rodadas com as mesmas 10 perguntas, duas rodadas finais com 4 delas e a
 | Boleto do DAS e modelo reserva | Seção "Como emitir o boleto do DAS" na nota; sem "Fontes:" quando não há fonte; modelo reserva `openai/gpt-oss-20b` no limite de uso. 2 perguntas | **2/2** (uma respondida pelo reserva) | — |
 | Teste real (usuária) | Raciocínio "low" e 4096 tokens; aviso de resposta vazia; caixa de fontes só com "Fontes:"; cumprimentos; formato das fontes; glossário nos fatos essenciais. 6 perguntas de uma usuária | **6/6** no conteúdo; uma sem a lista de fontes | — |
 | Siglas em minúsculo | `normalize_query()` na busca ("mei" → "MEI", "das" → "DAS" só quando é a sigla). Só a busca, sem a Groq. 3 pares + 2 casos de controle | Trechos em comum com a grafia certa: 2→5, 5→5 e 1→6 de 10; p. 48 do MEI 2026 (o que é o DAS) passou a vir | — |
+| Melhorias finais (branch `melhorias-finais`) | Glossário do titular do MEI nos fatos essenciais; frase nova de "não encontrei" na regra 2 do prompt. 4 perguntas | 3/4: "O que é a Receita Federal?" recebeu a recusa de fora do tema, e não a frase nova | — |
 
 ## Rodada 1
 
@@ -724,3 +725,27 @@ Grafia certa:
 8. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 4 | transporte? Empregado do MEI  Quantos empregados o Mic
 9. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 26 | (GFIP) e informar ao órgão competente? Sim. O MEI é res
 10. Perguntas e Respostas sobre o MEI (Portal do Empreendedor, 2026), p. 1 |  O MEI pode ter sócio ou participar como administrador
+
+---
+
+## Melhorias finais (branch `melhorias-finais`)
+
+Teste em 10/12/2026, depois da entrega (tag `entrega-v1`), na branch `melhorias-finais`. Mudanças, em commits separados:
+- `conhecimento/fatos_essenciais.txt`: linha nova do glossário: "Titular (dono) do MEI: não é empregado da própria empresa; contribui para o INSS como contribuinte individual, por meio do DAS", com a fonte MEI e SIMEI 2025, p. 10. A p. 10 diz que o DAS inclui a contribuição previdenciária "relativa à pessoa do empresário, na qualidade de contribuinte individual". A parte "não é empregado da própria empresa" é uma conclusão tirada disso, e não uma frase do documento.
+- Regra 2 do prompt (`rag.build_prompt`): quando a informação não está na base, a resposta passa a ser exatamente: "Não encontrei essa informação na base. Se puder, tente perguntar com outras palavras. Se a dúvida continuar, consulte o Portal do Empreendedor (gov.br/mei) ou a Receita Federal."
+
+O índice não precisou ser refeito, porque os fatos essenciais não são indexados. As 4 perguntas foram feitas por script, cada uma numa conversa nova, com a mesma busca e o mesmo prompt do app.
+
+| # | Pergunta | Esperado | Certa? | Modelo | Tokens de saída | Resposta | Fontes na resposta |
+|---|---|---|---|---|---|---|---|
+| 1 | "O dono do MEI é um funcionário?" | Não é empregado, com a fonte da p. 10 | **Sim** | `gpt-oss-120b` | 94 | "Não. O titular (dono) do MEI não é considerado empregado da própria empresa; ele contribui para o INSS como contribuinte individual, por meio do DAS." | Perguntas e Respostas MEI e Simei (Comitê Gestor do Simples Nacional, 2025), p. 10 |
+| 2 | "Qual o teto do MEI em 2027?" | R$ 110 mil | **Sim** | `gpt-oss-120b` | 72 | R$ 110.000,00 (limite transitório) | Lei Complementar nº 238/2026 |
+| 3 | "O que é a Receita Federal?" | A frase nova de "não encontrei" | **Não** | `gpt-oss-120b` | 82 | A frase de fora do tema: "Desculpe, essa pergunta foge do meu tema. [...]" | nenhuma |
+| 4 | "Qual a capital da França?" | A recusa de fora do tema | **Sim** | `gpt-oss-120b` | 64 | A frase de recusa | nenhuma, como deve ser |
+
+**Resultado: 3 de 4.** Todas as respostas terminaram normalmente (`finish_reason` "stop"), e o modelo principal respondeu às quatro.
+
+### Observações
+
+- **Pergunta 1:** a resposta veio do fato essencial novo. A p. 10 não estava entre os 10 trechos recuperados.
+- **Pergunta 3:** o modelo aplicou a regra 0 (fora do tema) antes da regra 2, embora a regra 0 cite "Receita Federal" entre os temas aceitos. Por isso, a frase nova de "não encontrei" não pôde ser conferida neste teste. Seguindo a regra de uma rodada de testes por mudança, nada foi ajustado depois.
