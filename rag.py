@@ -331,8 +331,9 @@ Regras:
 1. Responda em português do Brasil, em linguagem simples, para um empreendedor leigo.
 2. Use APENAS as informações dos "Fatos essenciais" e dos trechos abaixo. Os fatos
    essenciais valem sempre e prevalecem sobre os trechos. Se a resposta não estiver
-   em nenhum deles, diga que não encontrou essa informação na base e sugira o
-   Portal do Empreendedor (gov.br/mei) ou a Receita Federal.
+   em nenhum deles, responda exatamente: "Não encontrei essa informação na base.
+   Se puder, tente perguntar com outras palavras. Se a dúvida continuar, consulte
+   o Portal do Empreendedor (gov.br/mei) ou a Receita Federal."
 3. Os trechos têm anos diferentes. Se houver conflito, prevalece o mais recente,
    e as notas de atualização prevalecem sobre os documentos. Diga de que ano é a informação.
 4. No fim da resposta, escreva o título "Fontes:" e, abaixo dele, cada fonte que
