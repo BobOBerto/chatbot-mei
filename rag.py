@@ -180,12 +180,16 @@ def retrieve(store, query: str):
 def get_llm():
     """Modelo de linguagem da Groq, com um reserva para quando acabar a cota.
 
-    Temperatura 0 = respostas mais consistentes. Se o modelo principal
-    responder com erro de limite (429), a mesma pergunta vai para o reserva,
-    com os mesmos parâmetros. Outros erros não trocam de modelo.
+    Temperatura 0 = respostas mais consistentes. O gpt-oss "pensa" antes de
+    responder, e esse raciocínio conta no max_tokens: com 2048 tokens e o
+    raciocínio no padrão, às vezes não sobrava nada e a resposta saía vazia.
+    Por isso: raciocínio "low" e 4096 tokens. Se o modelo principal responder
+    com erro de limite (429), a mesma pergunta vai para o reserva, com os
+    mesmos parâmetros. Outros erros não trocam de modelo.
     """
-    main = ChatGroq(model=LLM_MODEL, temperature=0, max_tokens=2048)
-    fallback = ChatGroq(model=LLM_FALLBACK_MODEL, temperature=0, max_tokens=2048)
+    params = {"temperature": 0, "max_tokens": 4096, "reasoning_effort": "low"}
+    main = ChatGroq(model=LLM_MODEL, **params)
+    fallback = ChatGroq(model=LLM_FALLBACK_MODEL, **params)
     return main.with_fallbacks([fallback], exceptions_to_handle=(groq.RateLimitError,))
 
 
